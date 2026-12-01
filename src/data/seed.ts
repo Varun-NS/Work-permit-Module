@@ -25,11 +25,12 @@ import type {
   WorkHours,
   WorkPermit,
 } from '../types'
-import { applySystemExpiry, applyTransition, actorFor, notificationText, TRANSITION_BY_KEY, type ActionInput, type ActionKey } from '../store/lifecycle'
+import { applySystemExpiry, applyTransition, actorFor, notificationText, roleLabel, TRANSITION_BY_KEY, type ActionInput, type ActionKey } from '../store/lifecycle'
 import { buildPermit, emptyDraft, type Masters, type PermitDraft } from '../store/permitDraft'
 import { HOUR, MIN, dayKey, istAt } from '../lib/time'
 import { refFor, uid } from '../lib/ids'
 import { idCardSvg, samplePhotoSvg, vendorPersonSvg } from '../lib/samplePhotos'
+import { DEFAULT_HELPDESK_QUESTIONS, nextTicketNumber, raiseTicket } from '../store/helpdesk'
 
 // ---------------------------------------------------------------------------
 // Masters
@@ -174,6 +175,8 @@ function checklists(): ChecklistTemplate[] {
       ],
     },
   ]
+  // Facility items (cleaning, safety precautions): a No raises a Helpdesk ticket. Vendor's own items do not.
+  for (const c of list) for (const i of c.items) if (DEFAULT_HELPDESK_QUESTIONS.has(i.question)) i.helpdesk = true
   return list
 }
 
@@ -226,6 +229,7 @@ export const DEFAULT_SETTINGS: Settings = {
     analytics: true,
     checklistPhotos: true,
     checklistPhotosRequired: false,
+    helpdeskTickets: true,
   },
 }
 
@@ -398,6 +402,28 @@ export function generateSeed(nowTs: number): SeedResult {
       spareParts,
     },
   })
+
+  /** Work checklist answer "Area cleaned: No" (a facility item). */
+  const notCleaned = (p: WorkPermit, input: ActionInput): ActionInput => {
+    const it = p.workChecklist.items.find((i) => i.question === 'Area cleaned')
+    if (it && input.work) input.work.answers[it.id] = { value: 'No', comment: 'Welding slag and primer drips left on the terrace floor' }
+    return input
+  }
+  /** Raise a sample Helpdesk ticket on an already generated permit (keeps the status log in time order). */
+  const seedTicket = (p: WorkPermit, checklist: 'readiness' | 'work', question: string, at: number) => {
+    const item = (checklist === 'readiness' ? p.readinessChecklist : p.workChecklist).items.find((i) => i.question === question)
+    if (!item) return
+    const loc = LOCATIONS.find((l) => l.id === p.locationId)
+    const res = raiseTicket(p, checklist, item, {
+      number: nextTicketNumber(permits),
+      at,
+      byName: 'Ravi Kumar',
+      byRole: roleLabel('ravi', 'requester'),
+      location: loc ? `${loc.building} / ${loc.floor} / ${loc.location}` : '-',
+    })
+    const next = { ...res.permit, statusLog: [...res.permit.statusLog].sort((a, b) => a.at - b.at) }
+    permits[permits.indexOf(p)] = next
+  }
 
   // 1. Closed — Hot Work, full cycle with fire watch
   const methodPdf = 'seed_pdf_method'
@@ -674,7 +700,7 @@ export function generateSeed(nowTs: number): SeedResult {
 
   // 14. Pending Review — Hot Work, waiting for fire watch confirmation and closure
   const s14 = q15(r(-360))
-  make(
+  const p14 = make(
     {
       title: 'Terrace handrail welding repair',
       description: 'Weld the broken joints on the Utility Block terrace handrail and apply primer to the repaired sections.',
@@ -695,13 +721,18 @@ export function generateSeed(nowTs: number): SeedResult {
       {
         key: 'submitWork',
         at: r(-80),
-        input: work(p, 'Handrail joints welded and primer applied.', [
-          { id: uid('sp_'), part: 'Welding rods E6013 (2.5 mm)', allocated: 20, used: 14 },
-          { id: uid('sp_'), part: 'Grinding disc 4 inch', allocated: 4, used: 3 },
-        ]),
+        input: notCleaned(
+          p,
+          work(p, 'Handrail joints welded and primer applied.', [
+            { id: uid('sp_'), part: 'Welding rods E6013 (2.5 mm)', allocated: 20, used: 14 },
+            { id: uid('sp_'), part: 'Grinding disc 4 inch', allocated: 4, used: 3 },
+          ]),
+        ),
       },
     ],
   )
+  // "Area cleaned" was answered No, which raised a housekeeping ticket in Helpdesk just before submission
+  seedTicket(p14, 'work', 'Area cleaned', r(-82))
 
   // 15. Suspended — was in progress
   const s15 = q15(r(-90))

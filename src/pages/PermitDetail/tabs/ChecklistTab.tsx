@@ -5,8 +5,11 @@ import { fmtDateTime } from '../../../lib/time'
 import { VendorVerificationView } from '../../../components/permit/VendorVerification'
 import { useFile } from '../../../lib/useFile'
 import { proofCount, waitingText } from '../../../store/lifecycle'
+import { ticketsByItem } from '../../../store/helpdesk'
 import { CriticalTag } from '../modals/shared'
 import { PhotoThumb } from '../../../components/permit/Photo'
+import { TicketChip } from '../../../components/permit/HelpdeskTicket'
+import type { HelpdeskTicket } from '../../../types'
 
 function Answer({ type, value, question }: { type: string; value?: string; question: string }) {
   if (!value) return <span className="text-muted">-</span>
@@ -15,7 +18,7 @@ function Answer({ type, value, question }: { type: string; value?: string; quest
   return <span>{value}</span>
 }
 
-function AnswersTable({ snapshot, response }: { snapshot: ChecklistSnapshot; response: ChecklistResponse }) {
+function AnswersTable({ snapshot, response, tickets = {} }: { snapshot: ChecklistSnapshot; response: ChecklistResponse; tickets?: Record<string, HelpdeskTicket> }) {
   return (
     <div className="wp-scroll overflow-x-auto rounded-xl border border-line">
       <table className="w-full text-left text-[0.9375rem]">
@@ -39,6 +42,11 @@ function AnswersTable({ snapshot, response }: { snapshot: ChecklistSnapshot; res
                 </td>
                 <td className="min-w-[8.75rem] px-4 py-3">
                   <Answer type={it.answerType} value={response.answers[it.id]?.value} question={it.question} />
+                  {tickets[it.id] && (
+                    <div className="mt-1.5">
+                      <TicketChip ticket={tickets[it.id]} />
+                    </div>
+                  )}
                   {(response.answers[it.id]?.photos?.length ?? 0) > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2" aria-label="Proof photos">
                       {response.answers[it.id]!.photos!.map((f, n) => (
@@ -103,7 +111,7 @@ export function ChecklistTab({ permit, kind }: { permit: WorkPermit; kind: 'read
           The issuer sent this checklist back. The answers below are the previous submission; it must be prepared again.
         </div>
       )}
-      <AnswersTable snapshot={snapshot} response={response} />
+      <AnswersTable snapshot={snapshot} response={response} tickets={ticketsByItem(permit, kind)} />
       {work && (
         <div className="grid gap-4 md:grid-cols-2">
           {!snapshot.items.some((i) => i.answerType === 'text' && /remark/i.test(i.question)) && (

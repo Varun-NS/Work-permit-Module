@@ -89,6 +89,8 @@ export interface ChecklistItem {
   mandatory: boolean
   critical: boolean
   order: number
+  /** Facility issue (cleaning, safety precaution…): a "No" answer raises a Helpdesk ticket. Not for the vendor's own items. */
+  helpdesk?: boolean
 }
 
 export type ChecklistKind = 'readiness' | 'work'
@@ -134,6 +136,8 @@ export interface FeatureFlags {
   checklistPhotos: boolean
   /** Critical checklist items need at least one proof photo (off = optional, for demos without a camera) */
   checklistPhotosRequired: boolean
+  /** A "No" on a facility checklist item raises a Helpdesk ticket */
+  helpdeskTickets: boolean
   /** Insights shows the Safety & Performance section (KPIs, stage times, exceptions, live areas, vendor scorecard) */
   analytics: boolean
 }
@@ -202,6 +206,22 @@ export interface ChecklistResponse {
   /** Readiness re-confirmed on resume after suspension. */
   reconfirmedBy?: string
   reconfirmedAt?: number
+}
+
+/** Ticket raised in the Helpdesk module (simulated) when a facility checklist item is answered No. */
+export interface HelpdeskTicket {
+  id: string
+  /** HD-10421 */
+  number: string
+  checklist: ChecklistKind
+  itemId: string
+  question: string
+  category: 'Housekeeping' | 'Safety precaution' | 'Facility'
+  location: string
+  raisedAt: number
+  raisedBy: string
+  /** Simulated: tickets are handled in Helpdesk, so they stay Open here */
+  status: 'Open'
 }
 
 export type CompletionPhotoKind = 'vendor' | 'idCard' | 'other'
@@ -331,6 +351,8 @@ export interface WorkPermit {
   spareParts: SparePart[]
   extensions: Extension[]
   extensionRequest?: ExtensionRequest
+  /** Helpdesk tickets raised from this permit's checklists */
+  helpdeskTickets?: HelpdeskTicket[]
   fireWatch?: { by: string; at: number }
   /** Reviewer confirmed the vendor photo and ID card at closure */
   vendorChecked?: { by: string; at: number }

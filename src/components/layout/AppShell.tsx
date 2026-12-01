@@ -1,3 +1,4 @@
+import { HelpdeskTicketHost } from '../permit/HelpdeskTicket'
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 import { CalendarClock, LoaderCircle } from 'lucide-react'
@@ -149,6 +150,7 @@ export function AppShell() {
       </footer>
       <ToastHost />
       <SuccessHost />
+      <HelpdeskTicketHost />
       {ready && <CreatePermitHost />}
       <AboutDemoModal open={about} onClose={() => setAbout(false)} />
       <ConfirmModal

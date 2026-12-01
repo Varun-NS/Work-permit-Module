@@ -139,6 +139,14 @@ const FIELD_ROWS: SettingRow[] = [
     safety: true,
   },
   {
+    key: 'helpdeskTickets',
+    name: 'Helpdesk tickets from checklists',
+    details: () => 'A "No" on a facility checklist item (cleaning, safety precaution) raises a Helpdesk ticket and shows a pop-up',
+    info: 'Which items count as facility issues is set per item in Setup › Checklists (Helpdesk column). The vendor\'s own items (tools, PPE, competence) do not raise tickets. One open ticket per item; answering No again shows the existing ticket. Tickets are listed on the permit overview, the checklist tabs, the status log and the print-out. In this demo the Helpdesk module is simulated.',
+    source: 'proposed',
+    feature: 'helpdeskTickets',
+  },
+  {
     key: 'analytics',
     name: 'Safety & Performance analytics',
     details: () => 'Insights shows KPIs, time in each stage, raised vs closed, exceptions, live work by area and a vendor scorecard',

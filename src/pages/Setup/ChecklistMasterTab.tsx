@@ -12,6 +12,7 @@ import { useStore } from '../../store/useStore'
 import { canDeactivateChecklist, checklistUsedBy, hasChecklistErrors, validateChecklist, type ChecklistDraft } from '../../store/setupRules'
 import { uid } from '../../lib/ids'
 import { CriticalTag } from '../PermitDetail/modals/shared'
+import { HelpdeskTag } from '../../components/permit/HelpdeskTicket'
 import { AddButton, DetailModal, EditLink, HelpNote, SetupBar, SummaryCard, ViewDetailLink, sNoColumn, useScoped, type SiteScope } from './common'
 
 const ANSWER_TYPES: { value: AnswerType; label: string }[] = [
@@ -37,7 +38,7 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
 
   const setItems = (items: ChecklistItem[]) => setD({ ...d, items: items.map((it, i) => ({ ...it, order: i + 1 })) })
   const patch = (id: string, p: Partial<ChecklistItem>) =>
-    setItems(d.items.map((it) => (it.id === id ? { ...it, ...p, ...(p.answerType && p.answerType !== 'yesno' ? { critical: false } : {}) } : it)))
+    setItems(d.items.map((it) => (it.id === id ? { ...it, ...p, ...(p.answerType && p.answerType !== 'yesno' ? { critical: false, helpdesk: false } : {}) } : it)))
   const move = (idx: number, dir: -1 | 1) => {
     const items = [...d.items]
     const [x] = items.splice(idx, 1)
@@ -153,18 +154,19 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
       {usedBy.length > 0 && <p className="mt-3 text-[0.8125rem] text-muted">Used by: {usedBy.map((t) => t.name).join(', ')}. Existing permits keep their copy of the checklist.</p>}
 
       <div className="mt-6">
-        <div className="mb-2 hidden grid-cols-[56px_1fr_150px_100px_90px_44px] gap-3 rounded-lg bg-lavender px-3 py-2.5 text-[0.875rem] font-bold lg:grid">
+        <div className="mb-2 hidden grid-cols-[56px_1fr_150px_100px_90px_110px_44px] gap-3 rounded-lg bg-lavender px-3 py-2.5 text-[0.875rem] font-bold lg:grid">
           <span>Order</span>
           <span>Question</span>
           <span>Answer Type</span>
           <span>Mandatory</span>
           <span>Critical</span>
+          <span title='Facility item: a "No" raises a Helpdesk ticket'>Helpdesk</span>
           <span />
         </div>
         <ol className="space-y-2">
           {d.items.map((it, idx) => (
             <li key={it.id} className="rounded-lg border border-line p-3">
-              <div className="grid items-center gap-3 lg:grid-cols-[56px_1fr_150px_100px_90px_44px]">
+              <div className="grid items-center gap-3 lg:grid-cols-[56px_1fr_150px_100px_90px_110px_44px]">
                 <div className="flex items-center gap-1">
                   <span className="w-5 text-[0.875rem] text-muted">{idx + 1}</span>
                   <div className="flex flex-col">
@@ -203,6 +205,21 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
                   <span className="lg:hidden">Critical</span>
                   {it.critical && <CriticalTag />}
                 </label>
+                <label
+                  className={`inline-flex items-center gap-2 text-[0.875rem] ${it.answerType !== 'yesno' ? 'opacity-40' : ''}`}
+                  title={it.answerType !== 'yesno' ? 'Only Yes/No items can raise a Helpdesk ticket' : 'Facility item (cleaning, safety precaution): a "No" raises a Helpdesk ticket. Leave off for the vendor\'s own items.'}
+                >
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[#1565C0]"
+                    disabled={it.answerType !== 'yesno'}
+                    checked={!!it.helpdesk}
+                    onChange={(e) => patch(it.id, { helpdesk: e.target.checked })}
+                    aria-label={`Raise Helpdesk ticket on No, item ${idx + 1}`}
+                  />
+                  <span className="lg:hidden">Raise Helpdesk ticket on No</span>
+                  <span className="hidden lg:inline">{it.helpdesk ? 'Yes' : 'No'}</span>
+                </label>
                 <button
                   type="button"
                   aria-label={`Delete item ${idx + 1}`}
@@ -220,7 +237,10 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
         </button>
         {tried && errors.general && <div className="mt-3 text-[0.8125rem] text-[#D32F2F]">{errors.general}</div>}
         {errors.warning && d.items.length > 0 && <div className="mt-3 text-[0.8125rem] text-[#B45309]">Note: {errors.warning}</div>}
-        <p className="mt-3 text-[0.8125rem] text-muted">Critical items are always mandatory. A critical Yes/No item answered No blocks submission of the checklist.</p>
+        <p className="mt-3 text-[0.8125rem] text-muted">
+          Critical items are always mandatory. A critical Yes/No item answered No blocks submission of the checklist. Tick <strong>Helpdesk</strong> for facility items (cleaning, safety
+          precautions such as barricading or isolation): answering No raises a Helpdesk ticket for the facility team. Leave it off for the vendor's own items (their tools, PPE, competence).
+        </p>
       </div>
     </Modal>
   )
@@ -237,7 +257,7 @@ export function ChecklistMasterTab({ scope, onScope }: { scope: SiteScope; onSco
     <>
       <HelpNote examples={['Fire extinguisher placed at site (Critical)', 'Area cleaned', 'Photo of the work area']}>
         The safety questions people answer. A <strong>Readiness</strong> checklist is filled before work is issued; a <strong>Work</strong> checklist when the job is finished.
-        Mark an item <strong>Critical</strong> if a "No" answer must stop the permit. Use the ↑ ↓ arrows to change the order. After saving, link the checklist to a Nature of Work.
+        Mark an item <strong>Critical</strong> if a "No" answer must stop the permit. Tick <strong>Helpdesk</strong> on facility items (cleaning, safety precautions) so a "No" raises a Helpdesk ticket; leave it off for the vendor's own items. Use the ↑ ↓ arrows to change the order. After saving, link the checklist to a Nature of Work.
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Checklist" onClick={() => setModal({})} />} />
       <SummaryCard
@@ -249,7 +269,7 @@ export function ChecklistMasterTab({ scope, onScope }: { scope: SiteScope; onSco
           { key: 'view', header: 'View Detail', render: (c) => <ViewDetailLink onClick={() => setView(c)} /> },
           { key: 'name', header: 'Checklist Name', minWidth: 240, render: (c) => c.name },
           { key: 'kind', header: 'Type', render: (c) => (c.kind === 'readiness' ? 'Readiness' : 'Work') },
-          { key: 'items', header: 'Items', render: (c) => `${c.items.length} (${c.items.filter((i) => i.critical).length} critical)` },
+          { key: 'items', header: 'Items', render: (c) => `${c.items.length} (${c.items.filter((i) => i.critical).length} critical, ${c.items.filter((i) => i.helpdesk).length} Helpdesk)` },
           { key: 'used', header: 'Used By', minWidth: 200, render: (c) => checklistUsedBy(c.id, masters).map((t) => t.name).join(', ') || '-' },
           {
             key: 'status',
@@ -281,7 +301,7 @@ export function ChecklistMasterTab({ scope, onScope }: { scope: SiteScope; onSco
             ['Type', view.kind === 'readiness' ? 'Readiness' : 'Work'],
             ['Status', view.active ? 'Active' : 'Inactive'],
             ['Used By', checklistUsedBy(view.id, masters).map((t) => t.name).join(', ') || '-'],
-            ['Items', `${view.items.length} (${view.items.filter((i) => i.critical).length} critical)`],
+            ['Items', `${view.items.length} (${view.items.filter((i) => i.critical).length} critical, ${view.items.filter((i) => i.helpdesk).length} raise a Helpdesk ticket on No)`],
           ]}
         >
           <ol className="mt-5 divide-y divide-line rounded-xl border border-line">
@@ -293,6 +313,7 @@ export function ChecklistMasterTab({ scope, onScope }: { scope: SiteScope; onSco
                   <span className="flex-1">
                     {it.question}
                     {it.critical && <CriticalTag />}
+                    {it.helpdesk && <HelpdeskTag />}
                   </span>
                   <span className="text-muted">
                     {ANSWER_TYPES.find((a) => a.value === it.answerType)?.label} · {it.mandatory ? 'Mandatory' : 'Optional'}

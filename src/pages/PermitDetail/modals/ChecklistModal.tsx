@@ -9,6 +9,8 @@ import { useStore } from '../../../store/useStore'
 import { PROFILE_BY_ID } from '../../../data/profiles'
 import { useFileTracker } from '../../../lib/useFileTracker'
 import { useRunAction } from '../useRunAction'
+import { useHelpdeskNo } from '../../../components/permit/HelpdeskTicket'
+import { ticketsByItem } from '../../../store/helpdesk'
 import { ChecklistItems, problemMap, scrollToFirstProblem, type Answers } from './ChecklistItems'
 import { ErrorBox } from './shared'
 
@@ -17,6 +19,8 @@ export function ChecklistModal({ permit, mode, onClose }: { permit: WorkPermit; 
   const run = useRunAction(permit.id)
   const files = useFileTracker()
   const proof = proofRules(useStore((s) => s.settings))
+  const helpdeskOn = useStore((s) => s.settings.features.helpdeskTickets)
+  const onNo = useHelpdeskNo(permit.id, 'readiness')
   // Resume must be a genuine re-check after a safety stop, so it starts blank.
   // Re-preparing after a send-back starts from the previous answers.
   const [answers, setAnswers] = useState<Answers>(() => (mode === 'resume' ? {} : structuredClone(permit.readiness?.answers ?? {})))
@@ -102,6 +106,7 @@ export function ChecklistModal({ permit, mode, onClose }: { permit: WorkPermit; 
         problems={problems}
         onFileStored={files.track}
         proof={proof}
+        helpdesk={{ enabled: helpdeskOn, tickets: ticketsByItem(permit, 'readiness'), onNo }}
         onChange={(a) => {
           setAnswers(a)
           setError('')

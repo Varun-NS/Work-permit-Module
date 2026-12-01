@@ -1,6 +1,7 @@
 /** Safety & performance analytics (pure). Everything is worked out from each permit's status log. */
 import type { LocationNode, PermitStatus, WorkPermit } from '../types'
 import { TRANSITION_BY_KEY, type ActionKey } from './lifecycle'
+import { TICKET_LOG_ACTION } from './helpdesk'
 import { DAY, HOUR, MIN, dayKey, fmtDate, fromInputDate } from '../lib/time'
 
 const LOG = (k: ActionKey) => TRANSITION_BY_KEY[k].logAction
@@ -209,6 +210,7 @@ const EXCEPTIONS: { id: string; name: string; actions: string[] }[] = [
   { id: 'extRejected', name: 'Extension rejected', actions: [LOG('rejectExtension')] },
   { id: 'cancelled', name: 'Cancelled', actions: [LOG('cancel')] },
   { id: 'expired', name: 'Expired', actions: ['Expired automatically'] },
+  { id: 'helpdesk', name: 'Helpdesk tickets raised', actions: [TICKET_LOG_ACTION] },
 ]
 
 export function exceptions(permits: WorkPermit[]): ExceptionStat[] {

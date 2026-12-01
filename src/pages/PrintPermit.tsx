@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, LoaderCircle, Printer } from 'lucide-react'
-import type { ChecklistResponse, ChecklistSnapshot, StatusLog, WorkPermit } from '../types'
+import type { ChecklistResponse, ChecklistSnapshot, HelpdeskTicket, StatusLog, WorkPermit } from '../types'
+import { ticketsByItem } from '../store/helpdesk'
 import { Logo } from '../components/layout/Logo'
 import { StatusBadge } from '../components/ui/misc'
 import { useStore } from '../store/useStore'
@@ -37,7 +38,7 @@ function KV({ rows }: { rows: [string, ReactNode][] }) {
 const th = 'border border-[#cfd0e6] bg-lavender px-2 py-1.5 text-left font-bold'
 const td = 'border border-[#d9d9e3] px-2 py-1.5 align-top'
 
-function ChecklistTable({ snap, resp, files }: { snap: ChecklistSnapshot; resp?: ChecklistResponse; files: Record<string, string> }) {
+function ChecklistTable({ snap, resp, files, tickets = {} }: { snap: ChecklistSnapshot; resp?: ChecklistResponse; files: Record<string, string>; tickets?: Record<string, HelpdeskTicket> }) {
   if (!resp) return <p className="text-[0.7812rem] text-[#555]">Not submitted.</p>
   return (
     <>
@@ -72,6 +73,7 @@ function ChecklistTable({ snap, resp, files }: { snap: ChecklistSnapshot; resp?:
                     ) : (
                       <span className={a?.value === 'No' ? 'font-bold text-[#C62828]' : a?.value === 'Yes' ? 'font-bold text-[#2E7D32]' : ''}>{a?.value || '-'}</span>
                     )}
+                    {tickets[it.id] && <div className="mt-0.5 text-[0.6875rem] font-semibold text-[#1565C0]">Helpdesk ticket {tickets[it.id].number}</div>}
                     {(a?.photos?.length ?? 0) > 0 && (
                       <div className="mt-1 flex flex-wrap gap-1">
                         {a!.photos!.map((f, n) => (files[f] ? <img key={f} src={files[f]} alt={`Proof photo ${n + 1}`} className="h-[3.25rem] rounded border border-line object-cover" /> : null))}
@@ -249,13 +251,13 @@ export default function PrintPermit() {
 
         {p.readiness && (
           <Section title="Preparedness Checklist">
-            <ChecklistTable snap={p.readinessChecklist} resp={p.readiness} files={files ?? {}} />
+            <ChecklistTable snap={p.readinessChecklist} resp={p.readiness} files={files ?? {}} tickets={ticketsByItem(p, 'readiness')} />
           </Section>
         )}
 
         {p.work && (
         <Section title="Work Checklist">
-          <ChecklistTable snap={p.workChecklist} resp={p.work} files={files ?? {}} />
+          <ChecklistTable snap={p.workChecklist} resp={p.work} files={files ?? {}} tickets={ticketsByItem(p, 'work')} />
           {p.work && (
             <div className="mt-3 grid grid-cols-2 gap-6 text-[0.7812rem]">
               {/* Remarks already appear as a checklist item when the template has one */}

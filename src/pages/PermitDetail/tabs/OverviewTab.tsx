@@ -5,6 +5,7 @@ import { useLookups } from '../../../store/lookups'
 import { useStore } from '../../../store/useStore'
 import { PROFILE_BY_ID } from '../../../data/profiles'
 import { fmtDateTime, fmtDuration } from '../../../lib/time'
+import { Ticket } from 'lucide-react'
 
 function InfoCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -115,6 +116,43 @@ export function OverviewTab({ permit: p }: { permit: WorkPermit }) {
           </Wide>
         )}
       </InfoCard>
+
+      {(p.helpdeskTickets?.length ?? 0) > 0 && (
+        <section className="rounded-xl border border-line bg-white p-5 lg:col-span-3" aria-label="Helpdesk tickets">
+          <h3 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-[0.8125rem] font-bold uppercase tracking-wide text-[#555]">
+            <Ticket size={15} className="text-[#1565C0]" /> Helpdesk Tickets ({p.helpdeskTickets!.length})
+          </h3>
+          <p className="mb-3 text-[0.8125rem] text-muted">Raised automatically when a facility checklist item was answered No. The facility team handles them in Helpdesk.</p>
+          <div className="wp-scroll overflow-x-auto">
+            <table className="w-full text-left text-[0.875rem]">
+              <thead className="bg-lavender">
+                <tr>
+                  {['Ticket', 'Issue', 'Category', 'Checklist', 'Raised', 'Status'].map((h) => (
+                    <th key={h} className="whitespace-nowrap px-3 py-2 font-bold">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {p.helpdeskTickets!.map((t) => (
+                  <tr key={t.id} className="border-t border-line align-top">
+                    <td className="whitespace-nowrap px-3 py-2 font-semibold text-[#1565C0]">{t.number}</td>
+                    <td className="min-w-[15rem] px-3 py-2">"{t.question}" answered No</td>
+                    <td className="whitespace-nowrap px-3 py-2">{t.category}</td>
+                    <td className="whitespace-nowrap px-3 py-2">{t.checklist === 'readiness' ? 'Readiness' : 'Work'}</td>
+                    <td className="min-w-[11rem] px-3 py-2">
+                      {t.raisedBy}
+                      <div className="text-[0.8125rem] text-muted">{fmtDateTime(t.raisedAt)}</div>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2">{t.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

@@ -90,11 +90,11 @@ User menu extras:
 - Suggested demo script:
   1. Ravi: **Create Work Permit** → **Scan QR** (or Enter manually) → fill the rest for Hot Work → success pop-up → open the permit.
   2. Priya: Approve.
-  3. Ravi: Prepare Checklist. Answer "Fire extinguisher placed at site" **No** to show the block, then Yes. Tap the **camera** button on that item and add a proof photo (**Use sample photo** without a camera).
+  3. Ravi: Prepare Checklist. Answer "Fire extinguisher placed at site" **No** to show the block, then Yes. Tap the **camera** button on that item and add a proof photo (**Use sample photo** without a camera). Answer "Smoke detectors in the area isolated by BMS team" **No** to show the **Helpdesk ticket** pop-up (it does not block submission).
   4. Arjun: Issue Permit.
   5. Meena: Validate.
   6. Ravi: Start Work, then Perform Work Checklist. Choose the ID type and add the vendor photo and ID card with **Use sample photo**, or a real photo (phones open the camera).
-  7. Priya: Review & Close, ticking "vendor photo and ID card checked" and entering the fire watch details. Open **Status Logs** to see all 8 entries, then **Print PDF**.
+  7. Priya: Review & Close, ticking "vendor photo and ID card checked" and entering the fire watch details. Open **Status Logs** to see every step (8 lifecycle entries plus one line per Helpdesk ticket raised), then **Print PDF**.
 
 ---
 
@@ -117,7 +117,7 @@ Created on first load and on Reset. Every sample permit is driven through the re
 | WP-00011 | AHU-03 blower motor replacement | Validated | Electrical | Waiting for Ravi to start work |
 | WP-00012 | Chiller 1 refrigerant line brazing | Work In Progress | Hot Work | Ends 30 minutes after generation (expiry reminder) |
 | WP-00013 | Partition wall crack repair near workstation W-27 | Work In Progress | Civil and Others | Extended once through Request → Approve (Space permit) |
-| WP-00014 | Terrace handrail welding repair | Pending Review | Hot Work | Close needs the vendor photo check and fire watch details |
+| WP-00014 | Terrace handrail welding repair | Pending Review | Hot Work | Close needs the vendor photo check and fire watch details. "Area cleaned" was answered No, so Helpdesk ticket **HD-10421** (Housekeeping) is on the permit |
 | WP-00015 | Facade flood light replacement, east elevation | Suspended | Work at Height | Suspended during work (wind speed) |
 
 Each sample permit also has a fuller description (scope and method).
@@ -222,6 +222,7 @@ Shortcut cards (Work Permit, Create Work Permit if allowed, Insights, My Work Ar
 - **Readiness checklist (Prepare):**
   - Yes/No toggles, text, number and photo answers.
   - A comment per item and a red **Critical** tag.
+  - **Helpdesk tickets:** items that are facility issues (cleaning, safety precautions such as extinguishers, barricading, isolation, ventilation) carry a blue **Helpdesk** tag. Answering one **No** raises a ticket in the Helpdesk module (simulated) and shows a pop-up: "Ticket HD-10422 has been generated in Helpdesk", with the issue, category (Housekeeping / Safety precaution / Facility), location, "Assigned to: Facility Helpdesk team" and who raised it. The row then shows the ticket number. Each item gets one open ticket; answering No again shows "already open" instead of a duplicate. The vendor's own items (their tools, PPE, harness, competence) have no tag and raise no ticket. A critical item answered No still blocks submission, and its pop-up says so. The same applies on the Resume re-check and the work checklist (e.g. "Area cleaned", "Lockout and tagout removed and supply restored").
   - **Proof photos:** a camera button on every item opens a photo strip. Add up to 3 photos per item with *Take / upload photo* (the rear camera on phones) or **Use sample photo**; tap × to remove one. A small count shows on the camera button. They are optional by default; turn on *Setup › Field Configuration › Proof photo mandatory for critical items* to require one on every critical item. The same proof photos are available on the Resume re-check and the work checklist items.
   - An "answered" counter, e.g. "7/7 answered · 3 critical".
   - A critical item answered **No** blocks submission and names the item.
@@ -281,7 +282,7 @@ A switch at the top chooses between two views:
     - *Needed an extension*: the share of started permits that were extended.
   - **Raised vs closed per day** (per week for ranges over 31 days): whether closing keeps up with new requests.
   - **Average time in each stage:** waiting for approval, readiness checklist, waiting to be issued, validated, started, work on site, waiting for review. It names the longest wait and who it waits on. Only finished stays are counted. The table view adds the longest single stay.
-  - **Exceptions:** rejected, sent back, suspended, open after work hours, reopened, extension rejected, cancelled, expired. The table shows how many permits and how many times.
+  - **Exceptions:** rejected, sent back, suspended, open after work hours, reopened, extension rejected, cancelled, expired, Helpdesk tickets raised. The table shows how many permits and how many times.
   - **Live work by area** (Site Overview only, ignores the date range): issued, validated, in-progress and suspended permits grouped by building and floor. Two or more on the same floor are flagged *Simultaneous work*, or *Same location* when they share a location.
   - **Vendor scorecard** (Site Overview only): permits, closed, average work time, finished on time (below 80 % in red), extended, suspended, open after hours, rejected or sent back. *Download Scorecard* saves a CSV.
 
@@ -347,13 +348,13 @@ Items are never deleted; they are switched off, so old permits keep their histor
 | Employees & Access | Name, employee ID, designation, email, mobile, **Admin / Normal** access | Unique employee ID and email; valid mobile. Demo profiles: only access can change, always active. At least one demo profile stays Admin; a warning appears before removing your own admin access |
 | Approval Mapping | Approver, issuer, validator, reviewer per Nature of Work | Only the four demo profiles can be chosen. Warnings when the issuer is also the validator, or the approver is also the issuer. Switching a mapping off blocks new permits of that type |
 | Nature of Work | Name, maximum length (1–24 h), fire watch on close, readiness and work checklists | Unique name. A new one gets a default mapping (Priya / Arjun / Meena / Priya). Inactive ones disappear from Create |
-| Checklists | Name, type (Readiness / Work), items | Add, edit, reorder (↑/↓) and delete items. Answer types: Yes/No, Text, Number, Photo. Only Yes/No items can be Critical, and Critical implies Mandatory. A checklist used by an active Nature of Work cannot be switched off. Advice shown when a readiness checklist has no critical item |
+| Checklists | Name, type (Readiness / Work), items | Add, edit, reorder (↑/↓) and delete items. Answer types: Yes/No, Text, Number, Photo. Only Yes/No items can be Critical, and Critical implies Mandatory. The **Helpdesk** column marks facility items whose No raises a Helpdesk ticket (Yes/No only; leave it off for the vendor's own items); the Summary shows how many each checklist has. A checklist used by an active Nature of Work cannot be switched off. Advice shown when a readiness checklist has no critical item |
 | Type of Work | Trade names | Unique name |
 | Locations | Building › Floor › Location code (+ optional block) | Building and floor suggested as you type; unique code. A location with active equipment cannot be switched off |
 | Equipment | Name, category, location | Unique name; category suggested; location picked Building › Floor › Location |
 | Vendors | Name, contact person, mobile | Unique name; valid mobile. The contact fills in on Create |
 | Time Rules | **Extension approval**: on/off, and who decides (Issuer or Approver). **Site work hours**: allowed hours (15-minute steps), the people to alert if work is not closed by the end time (picked from Employees, shown as removable chips), and "also alert the permit's requester and issuer". Also: validation window (0–240 min), expiry reminder (5–240 min), maximum extensions (1–5), automatic expiry | Work hours: end after start, at least 1 hour, at least one active person to alert. Switching off a safety rule asks for confirmation |
-| Field Configuration | Vendor photos at completion, Vendor photos mandatory (off by default), Proof photos on checklist items, Proof photo mandatory for critical items (off by default), Scan QR on Create, Safety & Performance analytics, PO Reference field, EHS Details section, Reject, Send Back, Suspend/Resume, Reopen, Fire watch on closure | Rows tagged *Proposed*; switching off a safety control asks for confirmation |
+| Field Configuration | Vendor photos at completion, Vendor photos mandatory (off by default), Proof photos on checklist items, Proof photo mandatory for critical items (off by default), Helpdesk tickets from checklists, Scan QR on Create, Safety & Performance analytics, PO Reference field, EHS Details section, Reject, Send Back, Suspend/Resume, Reopen, Fire watch on closure | Rows tagged *Proposed*; switching off a safety control asks for confirmation |
 
 ### Switches and defaults
 
@@ -371,6 +372,7 @@ Every proposed behaviour can be switched in Setup. The live state of each is als
 | Vendor photos mandatory | Field Configuration | **Off** | Photos optional (on = vendor and ID card photos required) |
 | Proof photos on checklist items | Field Configuration | On | No camera button on checklist items |
 | Proof photo mandatory for critical items | Field Configuration | **Off** | Proof photos optional (on = every critical item needs one) |
+| Helpdesk tickets from checklists | Field Configuration (items: Setup › Checklists) | On | A No on a facility item raises no ticket and the Helpdesk tags are hidden |
 | Scan QR on Create | Field Configuration | On | Create opens the form directly |
 | Safety & Performance analytics | Field Configuration | On | Insights shows only the tiles, the two charts and the expiring list |
 | PO Reference field / EHS Details | Field Configuration | On | Field hidden |
@@ -411,6 +413,7 @@ Rules enforced in one place (`src/store/lifecycle.ts`):
 - Only the authorised person can act. The Actions menu shows nothing else, and the state machine rejects anything else.
 - Reasons are mandatory for reject, cancel, suspend, reopen, every send-back, Request Extension and Reject Extension.
 - A critical checklist item answered **No** blocks submission.
+- A **No** on a facility checklist item (ticked *Helpdesk* in Setup › Checklists) raises one Helpdesk ticket per item. It is recorded on the permit (Overview › Helpdesk Tickets, the checklist tabs, the print-out) and in the status log as "Helpdesk ticket raised" without changing the status (`src/store/helpdesk.ts`). Tickets are numbered HD-10421, HD-10422… across the site. In this demo the Helpdesk module itself is simulated, so tickets stay *Open*.
 - Proof photos (up to 3 per checklist item) are optional unless *Proof photo mandatory for critical items* is on; then every answered critical item needs at least one, on the readiness checklist, the resume re-check and the work checklist. The status log records how many proof photos were attached, and they appear on the checklist tabs and the printed permit.
 - The work checklist needs the vendor person's name and ID type. The vendor photo and ID card photo are also needed when *Vendor photos mandatory* is on (off by default). If vendor photos are switched off, a signature is needed instead. When photos were taken, closing needs the reviewer's "checked" confirmation. Actual start and end times are recorded.
 - Resuming a suspended permit requires answering the readiness checklist again.
@@ -451,6 +454,7 @@ The same list, with live on/off states, is in **About this demo** in the user me
 - Approvals bell, My Work Area, notification list.
 - My Insights (per-person activity).
 - Proof photos on checklist items ⚙︎, optionally mandatory for critical items ⚙︎.
+- Helpdesk ticket when a facility checklist item is answered No ⚙︎ (simulated Helpdesk).
 - Safety & Performance analytics on Insights ⚙︎: KPIs, time in each stage, raised vs closed, exceptions, live work by area, vendor scorecard.
 - Permit page tabs and Overview fields shown only once they have content.
 - Interface scaling for different screen sizes.
@@ -473,6 +477,7 @@ src/
     filters.ts             list filtering and URL sync (pure)
     reports.ts             CSV report builders (pure)
     insights.ts            Site Overview and My Insights calculations (pure)
+    helpdesk.ts            Helpdesk tickets from facility checklist items: numbering, one open ticket per item, status log entry (pure)
     analytics.ts           Safety & Performance: KPIs, stage times, trend, exceptions, live areas, vendor scorecard (pure)
     lookups.ts             list lookups for the UI
   data/
@@ -484,7 +489,7 @@ src/
   components/
     layout/                top bar, side rail, drawer, approvals bell, profile menu, about modal, nav lists
     ui/                    button, card, table, pagination, tabs, fields, date-time input, file input, modal, confirm and success pop-ups, toast, signature pad
-    permit/                list table, filter card, photo capture/thumbnail and checklist proof photos (Photo), VendorVerification (editor + view), spare parts editor, QrScan (Create chooser + simulated scanner)
+    permit/                list table, filter card, photo capture/thumbnail and checklist proof photos (Photo), VendorVerification (editor + view), spare parts editor, QrScan (Create chooser + simulated scanner), HelpdeskTicket (ticket pop-up, tag and label)
     insights/              Analytics (Safety & Performance section on Insights)
   pages/
     Home, WorkPermitList, PermitForm (create + edit), Insights, MyWorkArea, PrintPermit
@@ -497,7 +502,7 @@ src/
 ```
 
 **Storage**
-- **localStorage** key `socampus-wp-store`, version 10. It holds the demo state: lists and employees, settings, permits, notifications, reminder history, the current profile and saved filters. Older saved data is upgraded automatically and all permits are kept: version 1 gains the employee directory, versions 1–2 gain permit titles (the old description becomes the title), versions 1–3 gain the site work hours rule (07:00–21:00, switched on), versions 1–4 gain extension approval (on, decided by the issuer), versions 1–5 gain the Scan QR switch (on), versions 1–6 gain vendor photos at completion (on; older submitted permits keep their signature), versions 1–7 gain "Vendor photos mandatory" (off), versions 1–8 gain the Safety & Performance analytics switch (on), and versions 1–9 gain checklist proof photos (on; mandatory for critical items off).
+- **localStorage** key `socampus-wp-store`, version 11. It holds the demo state: lists and employees, settings, permits, notifications, reminder history, the current profile and saved filters. Older saved data is upgraded automatically and all permits are kept: version 1 gains the employee directory, versions 1–2 gain permit titles (the old description becomes the title), versions 1–3 gain the site work hours rule (07:00–21:00, switched on), versions 1–4 gain extension approval (on, decided by the issuer), versions 1–5 gain the Scan QR switch (on), versions 1–6 gain vendor photos at completion (on; older submitted permits keep their signature), versions 1–7 gain "Vendor photos mandatory" (off), versions 1–8 gain the Safety & Performance analytics switch (on), versions 1–9 gain checklist proof photos (on; mandatory for critical items off), and versions 1–10 gain Helpdesk tickets (on; the sample facility items in existing checklists and permits are marked automatically).
 - **IndexedDB** database `socampus-work-permit`, store `files`. It holds attachments, checklist photos, vendor verification photos and signatures as data URLs. This keeps large files out of the localStorage quota.
 
 **Screen sizes:** all sizes are in `rem`, so the whole interface scales from one base text size set per screen width in `src/index.css`:
@@ -553,3 +558,4 @@ Later additions:
 - Vendor photo and ID card photos (plus other photos) instead of the signature, checked by the reviewer at closure.
 - Safety & Performance analytics on Insights.
 - Proof photos on readiness and work checklist items.
+- Helpdesk ticket pop-up when a facility checklist item is answered No.

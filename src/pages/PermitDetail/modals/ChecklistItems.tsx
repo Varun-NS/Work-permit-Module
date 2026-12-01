@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Camera, CircleCheck, MessageSquare } from 'lucide-react'
-import type { ChecklistAnswer, ChecklistItem } from '../../../types'
+import type { ChecklistAnswer, ChecklistItem, HelpdeskTicket } from '../../../types'
+import { HelpdeskTag, TicketChip } from '../../../components/permit/HelpdeskTicket'
 import { Input } from '../../../components/ui/Field'
 import { CriticalTag, YesNo } from './shared'
 import { PhotoAnswer, ProofPhotos } from '../../../components/permit/Photo'
@@ -16,6 +17,7 @@ export function ChecklistItems({
   problems,
   onFileStored,
   proof = { enabled: false, criticalRequired: false },
+  helpdesk,
 }: {
   items: ChecklistItem[]
   answers: Answers
@@ -25,6 +27,8 @@ export function ChecklistItems({
   onFileStored?: (fileId: string) => void
   /** Proof photos per item (Setup › Field Configuration) */
   proof?: { enabled: boolean; criticalRequired: boolean }
+  /** Facility items answered No raise a Helpdesk ticket */
+  helpdesk?: { enabled: boolean; tickets: Record<string, HelpdeskTicket>; onNo: (item: ChecklistItem) => void }
 }) {
   const [openComments, setOpenComments] = useState<Set<string>>(() => new Set(items.filter((i) => answers[i.id]?.comment).map((i) => i.id)))
   const setValue = (id: string, value: string) => onChange({ ...answers, [id]: { ...answers[id], value } })
@@ -73,9 +77,19 @@ export function ChecklistItems({
                       {item.question}
                       {item.mandatory && <span className="ml-1 text-[#E53935]">*</span>}
                       {item.critical && <CriticalTag />}
+                      {helpdesk?.enabled && item.helpdesk && <HelpdeskTag />}
                     </div>
                     <div className="mt-2.5 flex flex-wrap items-center gap-3">
-                      {item.answerType === 'yesno' && <YesNo name={item.question} value={v} onChange={(x) => setValue(item.id, x)} />}
+                      {item.answerType === 'yesno' && (
+                        <YesNo
+                          name={item.question}
+                          value={v}
+                          onChange={(x) => {
+                            setValue(item.id, x)
+                            if (x === 'No' && v !== 'No' && helpdesk?.enabled && item.helpdesk) helpdesk.onNo(item)
+                          }}
+                        />
+                      )}
                       {item.answerType === 'text' && (
                         <Input className="max-w-[32.5rem]" value={v} maxLength={300} onChange={(e) => setValue(item.id, e.target.value)} placeholder="Type your answer" invalid={!!problem} />
                       )}
@@ -126,6 +140,11 @@ export function ChecklistItems({
                           question={item.question}
                           invalid={!!problem && needsProof(item) && !photoCount}
                         />
+                      </div>
+                    )}
+                    {helpdesk?.tickets[item.id] && (
+                      <div className="mt-2">
+                        <TicketChip ticket={helpdesk.tickets[item.id]} />
                       </div>
                     )}
                     {liveCritical && !problem && (
