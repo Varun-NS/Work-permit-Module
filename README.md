@@ -15,7 +15,23 @@ npm run build      # type-check + production build into dist/
 npm run preview    # serve the production build
 ```
 
-Requires **Node 20.19+ or 22.12+** (Vite 8). Developed on Node 25.
+Requires **Node 20.19+ or 22.12+** (Vite 8). Developed on Node 25. `package.json` names Node 22 for Vercel; on other versions `npm install` only prints an "EBADENGINE" warning, which is safe to ignore.
+
+### Use the code on another computer
+
+The code is kept in a GitHub repository (branch `main`).
+
+```bash
+git clone https://github.com/<your-username>/socampus-work-permit.git
+cd socampus-work-permit
+npm install
+npm run dev        # http://localhost:5173
+```
+
+- **Get later changes:** `git pull`, then `npm install` again if `package.json` changed.
+- **Send your changes back:** `git add -A`, `git commit -m "what changed"`, `git push`.
+- **Demo data does not travel with the code.** Permits, settings and photos live in each browser (localStorage and IndexedDB). A new computer, or a different browser, starts with fresh sample data.
+- `node_modules`, `dist`, `.vercel` and `.env*` files are not in the repository. `npm install` recreates `node_modules`. To deploy from the new computer, run `npx vercel` once and link it to the existing Vercel project.
 
 ## Deploy to Vercel
 
@@ -28,7 +44,7 @@ The app is a static site, so no server or database is needed. `vercel.json` alre
 `package.json` pins Node to `22.x` (Vite 8 needs 20.19+ or 22.12+).
 
 **Option A: from GitHub (recommended, auto-deploys on every push)**
-1. A git repository is already set up in this folder (branch `main`, no commits yet). Commit, then push to a new GitHub repository (`node_modules` and `dist` are ignored).
+1. Push the code to GitHub (see *Use the code on another computer*; `node_modules` and `dist` are ignored).
 2. In Vercel: **Add New… › Project › Import** the repository. Leave the settings as detected, then **Deploy**.
 
 **Option B: from your computer**
