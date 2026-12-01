@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --color-navy: #2E3192;
+  --color-navy-dark: #23266f;
+  --color-navy-light: #4a4daa;
+  --color-page: #F5F5F7;
+  --color-lavender: #E8E9F5;
+  --color-menu-active: #D9D9F3;
+  --color-input: #8F91C9;
+  --color-readonly: #E9E9EF;
+  --color-logo-red: #E30613;
+  --color-toggle: #2E7D32;
+  --color-ink: #212121;
+  --color-muted: #6B6B80;
+  --color-line: #E3E3EA;
+
+  --text-title: 1.375rem;
+
+  /* Top bar height, shared by the bar, side rail, menu panel, page padding and notifications */
+  --spacing-header: 4.5rem;
+  --spacing-rail: 4.25rem;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  /*
+   * Everything is sized in rem, so the whole UI scales with this root size.
+   * 16px is the full SoCampus size for large monitors; laptops get a smaller base.
+   */
+  html {
+    font-size: 15px;
+  }
+  @media (max-width: 1799px) {
+    html { font-size: 14px; }
+  }
+  @media (max-width: 1535px) {
+    html { font-size: 13px; }
+  }
+  @media (max-width: 1279px) {
+    html { font-size: 12px; }
+  }
+  @media (max-width: 767px) {
+    html { font-size: 14px; }
+  }
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    font-size: 0.9375rem;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #8a8a99;
+  }
+}
+
+@layer components {
+  .wp-input {
+    @apply h-[2.875rem] w-full rounded-md border border-input bg-white px-4 text-[0.9375rem] text-ink outline-none transition;
+  }
+  .wp-input:focus {
+    @apply border-navy ring-2 ring-navy/15;
+  }
+  .wp-input:disabled,
+  .wp-input[readonly] {
+    @apply bg-readonly text-muted;
+  }
+  .wp-input.wp-invalid {
+    @apply border-red-500;
+  }
+  /* iPhones zoom the page when a field's text is under 16px: keep fields at 16px on phones */
+  @media (max-width: 639px) {
+    .wp-input {
+      font-size: 16px;
+    }
+  }
+  textarea.wp-input {
+    @apply h-auto py-3;
+  }
+  select.wp-input {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+  }
+  .wp-link {
+    @apply text-navy underline underline-offset-2 hover:text-navy-dark;
+  }
+}
+
+/* thin scrollbar for horizontal tables */
+.wp-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.wp-scroll::-webkit-scrollbar-thumb {
+  background: #c9cae3;
+  border-radius: 8px;
+}
+
+@keyframes wp-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.wp-anim-in {
+  animation: wp-fade-in 0.18s ease-out;
+}
+@keyframes wp-toast-drop {
+  from { opacity: 0; transform: translateY(-14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wp-toast-in {
+  animation: wp-toast-drop 0.22s ease-out;
+}
+@keyframes wp-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.wp-drawer-in {
+  animation: wp-slide-in 0.2s ease-out;
+}
+@keyframes wp-scan {
+  0%, 100% { top: 12%; }
+  50% { top: 86%; }
+}
+.wp-scan-line {
+  animation: wp-scan 1.6s ease-in-out infinite;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html {
+    font-size: 16px;
+  }
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  #root {
+    background: white;
+    height: auto;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
