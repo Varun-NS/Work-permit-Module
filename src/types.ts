@@ -89,7 +89,7 @@ export interface ChecklistItem {
   mandatory: boolean
   critical: boolean
   order: number
-  /** Facility issue (cleaning, safety precaution…): a "No" answer raises a Helpdesk ticket. Not for the vendor's own items. */
+  /** Facility issue (cleaning, safety precaution…): a "No" answer can go on the checklist's Helpdesk ticket. Not for the vendor's own items. */
   helpdesk?: boolean
 }
 
@@ -136,7 +136,7 @@ export interface FeatureFlags {
   checklistPhotos: boolean
   /** Critical checklist items need at least one proof photo (off = optional, for demos without a camera) */
   checklistPhotosRequired: boolean
-  /** A "No" on a facility checklist item raises a Helpdesk ticket */
+  /** "Raise Helpdesk Ticket" button on checklists when facility items are answered No (one ticket per checklist) */
   helpdeskTickets: boolean
   /** Insights shows the Safety & Performance section (KPIs, stage times, exceptions, live areas, vendor scorecard) */
   analytics: boolean
@@ -208,15 +208,26 @@ export interface ChecklistResponse {
   reconfirmedAt?: number
 }
 
-/** Ticket raised in the Helpdesk module (simulated) when a facility checklist item is answered No. */
+export type HelpdeskCategory = 'Housekeeping' | 'Safety precaution' | 'Facility'
+
+/** One facility item answered No, as listed on a Helpdesk ticket. */
+export interface HelpdeskIssue {
+  itemId: string
+  question: string
+  category: HelpdeskCategory
+  comment?: string
+}
+
+/**
+ * Ticket in the Helpdesk module (simulated), raised with the "Raise Helpdesk Ticket" button.
+ * One ticket covers a whole checklist and lists every facility item answered No.
+ */
 export interface HelpdeskTicket {
   id: string
   /** HD-10421 */
   number: string
   checklist: ChecklistKind
-  itemId: string
-  question: string
-  category: 'Housekeeping' | 'Safety precaution' | 'Facility'
+  issues: HelpdeskIssue[]
   location: string
   raisedAt: number
   raisedBy: string

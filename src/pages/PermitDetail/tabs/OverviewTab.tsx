@@ -6,6 +6,8 @@ import { useStore } from '../../../store/useStore'
 import { PROFILE_BY_ID } from '../../../data/profiles'
 import { fmtDateTime, fmtDuration } from '../../../lib/time'
 import { Ticket } from 'lucide-react'
+import { IssueList } from '../../../components/permit/HelpdeskTicket'
+import { ticketCategories } from '../../../store/helpdesk'
 
 function InfoCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -122,12 +124,12 @@ export function OverviewTab({ permit: p }: { permit: WorkPermit }) {
           <h3 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-[0.8125rem] font-bold uppercase tracking-wide text-[#555]">
             <Ticket size={15} className="text-[#1565C0]" /> Helpdesk Tickets ({p.helpdeskTickets!.length})
           </h3>
-          <p className="mb-3 text-[0.8125rem] text-muted">Raised automatically when a facility checklist item was answered No. The facility team handles them in Helpdesk.</p>
+          <p className="mb-3 text-[0.8125rem] text-muted">One ticket per checklist, listing the facility items answered No. The facility team handles them in Helpdesk.</p>
           <div className="wp-scroll overflow-x-auto">
             <table className="w-full text-left text-[0.875rem]">
               <thead className="bg-lavender">
                 <tr>
-                  {['Ticket', 'Issue', 'Category', 'Checklist', 'Raised', 'Status'].map((h) => (
+                  {['Ticket', 'Items answered No', 'Category', 'Checklist', 'Raised', 'Status'].map((h) => (
                     <th key={h} className="whitespace-nowrap px-3 py-2 font-bold">
                       {h}
                     </th>
@@ -138,8 +140,10 @@ export function OverviewTab({ permit: p }: { permit: WorkPermit }) {
                 {p.helpdeskTickets!.map((t) => (
                   <tr key={t.id} className="border-t border-line align-top">
                     <td className="whitespace-nowrap px-3 py-2 font-semibold text-[#1565C0]">{t.number}</td>
-                    <td className="min-w-[15rem] px-3 py-2">"{t.question}" answered No</td>
-                    <td className="whitespace-nowrap px-3 py-2">{t.category}</td>
+                    <td className="min-w-[15rem] px-3 py-2">
+                      <IssueList ticket={t} />
+                    </td>
+                    <td className="px-3 py-2">{ticketCategories(t)}</td>
                     <td className="whitespace-nowrap px-3 py-2">{t.checklist === 'readiness' ? 'Readiness' : 'Work'}</td>
                     <td className="min-w-[11rem] px-3 py-2">
                       {t.raisedBy}

@@ -39,7 +39,7 @@ const STYLE: Record<ToastKind, { icon: typeof Info; heading: string; edge: strin
   success: { icon: CircleCheck, heading: 'Success', edge: 'border-l-[#2E9E44]', ic: 'text-[#2E9E44] bg-[#E8F5E9]', tint: 'text-[#1B5E20]' },
   info: { icon: Info, heading: 'Information', edge: 'border-l-navy', ic: 'text-navy bg-lavender', tint: 'text-navy' },
   mail: { icon: Mail, heading: 'Email sent', edge: 'border-l-[#5C6BC0]', ic: 'text-[#3949AB] bg-[#E8EAF6]', tint: 'text-[#283593]' },
-  warning: { icon: BellRing, heading: 'Reminder', edge: 'border-l-[#F57C00]', ic: 'text-[#E65100] bg-[#FFF3E0]', tint: 'text-[#BF360C]' },
+  warning: { icon: BellRing, heading: 'Attention', edge: 'border-l-[#F57C00]', ic: 'text-[#E65100] bg-[#FFF3E0]', tint: 'text-[#BF360C]' },
   error: { icon: CircleX, heading: 'Action needed', edge: 'border-l-[#D32F2F]', ic: 'text-[#C62828] bg-[#FDECEC]', tint: 'text-[#B71C1C]' },
 }
 

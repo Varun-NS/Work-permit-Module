@@ -9,7 +9,7 @@ import { useStore } from '../../../store/useStore'
 import { PROFILE_BY_ID } from '../../../data/profiles'
 import { useFileTracker } from '../../../lib/useFileTracker'
 import { useRunAction } from '../useRunAction'
-import { useHelpdeskNo } from '../../../components/permit/HelpdeskTicket'
+import { HelpdeskBar } from '../../../components/permit/HelpdeskTicket'
 import { ticketsByItem } from '../../../store/helpdesk'
 import { ChecklistItems, problemMap, scrollToFirstProblem, type Answers } from './ChecklistItems'
 import { ErrorBox } from './shared'
@@ -20,7 +20,6 @@ export function ChecklistModal({ permit, mode, onClose }: { permit: WorkPermit; 
   const files = useFileTracker()
   const proof = proofRules(useStore((s) => s.settings))
   const helpdeskOn = useStore((s) => s.settings.features.helpdeskTickets)
-  const onNo = useHelpdeskNo(permit.id, 'readiness')
   // Resume must be a genuine re-check after a safety stop, so it starts blank.
   // Re-preparing after a send-back starts from the previous answers.
   const [answers, setAnswers] = useState<Answers>(() => (mode === 'resume' ? {} : structuredClone(permit.readiness?.answers ?? {})))
@@ -64,6 +63,7 @@ export function ChecklistModal({ permit, mode, onClose }: { permit: WorkPermit; 
       mobileFull
       footer={
         <div className="flex w-full flex-col items-center gap-3">
+          <HelpdeskBar permit={permit} checklist="readiness" answers={answers} />
           <div className="text-center">
             <div className="text-[0.9375rem] font-semibold text-ink sm:text-[1rem]">
               {mode === 'prepare'
@@ -106,7 +106,7 @@ export function ChecklistModal({ permit, mode, onClose }: { permit: WorkPermit; 
         problems={problems}
         onFileStored={files.track}
         proof={proof}
-        helpdesk={{ enabled: helpdeskOn, tickets: ticketsByItem(permit, 'readiness'), onNo }}
+        helpdesk={{ enabled: helpdeskOn, tickets: ticketsByItem(permit, 'readiness') }}
         onChange={(a) => {
           setAnswers(a)
           setError('')

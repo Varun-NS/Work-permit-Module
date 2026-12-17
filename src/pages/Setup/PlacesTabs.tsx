@@ -109,6 +109,7 @@ export function LocationsTab({ scope, onScope }: TabProps) {
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Location" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="locations"
         rows={rows}
         rowKey={(l) => l.id}
         note={`${uniq(masters.locations.map((l) => l.building)).length} buildings · ${masters.locations.filter(isActive).length} active locations`}
@@ -258,6 +259,7 @@ export function EquipmentTab({ scope, onScope }: TabProps) {
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Equipment" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="equipment"
         rows={rows}
         rowKey={(a) => a.id}
         note={`${masters.assets.filter(isActive).length} active · ${uniq(masters.assets.map((a) => a.category)).length} categories`}
@@ -381,6 +383,7 @@ export function VendorsTab({ scope, onScope }: TabProps) {
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Vendor" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="vendors"
         rows={rows}
         rowKey={(v) => v.id}
         note={`${masters.vendors.filter((v) => v.active).length} active`}

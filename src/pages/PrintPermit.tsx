@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, LoaderCircle, Printer } from 'lucide-react'
-import type { ChecklistResponse, ChecklistSnapshot, HelpdeskTicket, StatusLog, WorkPermit } from '../types'
+import type { ChecklistResponse, ChecklistSnapshot, HelpdeskTicket, PermitStatus, StatusLog, WorkPermit } from '../types'
 import { ticketsByItem } from '../store/helpdesk'
 import { Logo } from '../components/layout/Logo'
 import { StatusBadge } from '../components/ui/misc'
@@ -90,8 +90,15 @@ function ChecklistTable({ snap, resp, files, tickets = {} }: { snap: ChecklistSn
   )
 }
 
-/** First log entry for an action, for the sign-off table. */
-const firstLog = (p: WorkPermit, pred: (l: StatusLog) => boolean) => p.statusLog.find(pred)
+const STEPS: PermitStatus[] = ['Requested', 'Approved', 'Prepared', 'Issued', 'Validated', 'Work In Progress', 'Pending Review', 'Closed']
+
+/** The sign-off in force for a step: the latest one, unless the permit was sent back to an earlier step since. */
+function signedOff(p: WorkPermit, from: PermitStatus, to: PermitStatus): StatusLog | undefined {
+  const i = p.statusLog.findLastIndex((l) => l.from === from && l.to === to)
+  if (i < 0) return undefined
+  const undone = p.statusLog.slice(i + 1).some((l) => STEPS.includes(l.to) && STEPS.indexOf(l.to) < STEPS.indexOf(to))
+  return undone ? undefined : p.statusLog[i]
+}
 
 export default function PrintPermit() {
   const { id } = useParams()
@@ -119,15 +126,25 @@ export default function PrintPermit() {
     Promise.all(ids.map(async (fid) => [fid, (await getFile(fid)) ?? ''] as const)).then((pairs) => setFiles(Object.fromEntries(pairs)))
   }, [permit])
 
+  // Print once, even if the permit is updated from another tab while this page is open.
+  const printed = useRef(false)
   useEffect(() => {
-    if (!files || params.get('autoprint') === '0') return
-    const t = window.setTimeout(() => window.print(), 400)
+    if (!files || printed.current || params.get('autoprint') === '0') return
+    const t = window.setTimeout(() => {
+      printed.current = true
+      window.print()
+    }, 400)
     return () => window.clearTimeout(t)
   }, [files, params])
 
   useEffect(() => {
-    if (permit) document.title = `${permit.reference} - Work Permit`
-  }, [permit])
+    if (!permit?.reference) return
+    const title = document.title
+    document.title = `${permit.reference} - Work Permit`
+    return () => {
+      document.title = title
+    }
+  }, [permit?.reference])
 
   if (!permit)
     return (
@@ -141,14 +158,15 @@ export default function PrintPermit() {
 
   const p = permit
   const loc = L.location(p.locationId)
+  const ended = ['Rejected', 'Cancelled', 'Expired'].includes(p.status)
   const person = (pid: keyof typeof PROFILE_BY_ID) => `${PROFILE_BY_ID[pid].name} (${PROFILE_BY_ID[pid].shortRole})`
   const signOff: [string, string, StatusLog | undefined][] = [
-    ['Requested by', person(p.requesterId), firstLog(p, (l) => l.action === 'Created')],
-    ['Approved by', person(p.actors.approver), firstLog(p, (l) => l.to === 'Approved' && l.from === 'Requested')],
-    ['Readiness prepared by', person(p.requesterId), firstLog(p, (l) => l.to === 'Prepared' && l.from === 'Approved')],
-    ['Issued by', person(p.actors.issuer), firstLog(p, (l) => l.to === 'Issued')],
-    ['Validated by', person(p.actors.validator), firstLog(p, (l) => l.to === 'Validated' && l.from === 'Issued')],
-    ['Reviewed and closed by', person(p.actors.reviewer), firstLog(p, (l) => l.to === 'Closed')],
+    ['Requested by', person(p.requesterId), p.statusLog.find((l) => l.action === 'Created')],
+    ['Approved by', person(p.actors.approver), signedOff(p, 'Requested', 'Approved')],
+    ['Readiness prepared by', person(p.requesterId), signedOff(p, 'Approved', 'Prepared')],
+    ['Issued by', person(p.actors.issuer), signedOff(p, 'Prepared', 'Issued')],
+    ['Validated by', person(p.actors.validator), signedOff(p, 'Issued', 'Validated')],
+    ['Reviewed and closed by', person(p.actors.reviewer), signedOff(p, 'Pending Review', 'Closed')],
   ]
 
   return (
@@ -241,7 +259,7 @@ export default function PrintPermit() {
               {signOff.map(([step, who, log]) => (
                 <tr key={step}>
                   <td className={td}>{step}</td>
-                  <td className={td}>{log ? `${log.byName}, ${log.byRole}` : <span className="text-[#888]">Pending: {who}</span>}</td>
+                  <td className={td}>{log ? `${log.byName}, ${log.byRole}` : <span className="text-[#888]">{ended ? `Not done (permit ${p.status})` : `Pending: ${who}`}</span>}</td>
                   <td className={td}>{log ? fmtDateTime(log.at) : '-'}</td>
                 </tr>
               ))}

@@ -23,6 +23,8 @@ export function FileInput({
   const ref = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const latest = useRef(value)
+  latest.current = value
 
   const pick = async (files: FileList | null) => {
     if (!files?.length) return
@@ -41,7 +43,7 @@ export function FileInput({
         added.push({ id: uid('a_'), name: f.name, mime: f.type, size: f.size, fileId })
       }
       onStored?.(added.map((a) => a.fileId))
-      onChange([...value, ...added])
+      onChange([...latest.current, ...added])
     } catch (e) {
       setError('Could not store the file: ' + String(e))
     } finally {

@@ -758,6 +758,7 @@ export function applyTransition(
       next.plannedStart = e.newStart
       next.plannedEnd = e.newEnd
       next.typeOfRequest = e.typeOfRequest
+      next.extensionRequest = undefined // a request raised before approval was switched off is settled by this
       logComment = [`New window ${fmtDateTime(e.newStart)} to ${fmtDateTime(e.newEnd)}`, comment].filter(Boolean).join('. ')
       break
     }
@@ -801,7 +802,7 @@ export function applyTransition(
   // a waiting extension request ends when the permit leaves the extendable statuses (work submitted, suspended, cancelled …)
   if (next.extensionRequest && !EXTENDABLE.includes(to)) next.extensionRequest = undefined
 
-  const log = makeLog(def.logAction, p.status, to, name(actorId), roleLabel(actorId, def.actor), now, logComment)
+  const log = makeLog(def.logAction, p.status, to, name(actorId), roleLabel(actorId, slot), now, logComment)
   next.statusLog = [...p.statusLog, log]
   return { ok: true, permit: next, log, notify: recipientsAfter(next, actorId) }
 }

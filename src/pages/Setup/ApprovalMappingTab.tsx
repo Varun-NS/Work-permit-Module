@@ -112,6 +112,7 @@ export function ApprovalMappingTab({ scope, onScope }: { scope: SiteScope; onSco
         add={<AddButton label="Add Approval Mapping" onClick={() => setModal({})} disabledReason={unmapped.length ? undefined : 'Every permit type already has a mapping. Use Edit to change it.'} />}
       />
       <SummaryCard
+        excel="mapping"
         rows={rows}
         rowKey={(m) => m.permitTypeId}
         columns={[

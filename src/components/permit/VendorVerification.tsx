@@ -99,10 +99,19 @@ export function VendorVerificationEditor({
   /** Vendor company, drawn on the sample images */
   companyName: string
 }) {
+  // Photos are saved in the background, so always change the latest values (not the ones from when saving began).
+  const latest = useRef(value)
+  latest.current = value
+  const commit = (change: Partial<VendorVerification>) => {
+    latest.current = { ...latest.current, ...change }
+    onChange(latest.current)
+  }
   const photos = (k: CompletionPhotoKind) => value.photos.filter((p) => p.kind === k)
   const add = (kind: CompletionPhotoKind, fileId: string, caption?: string) => {
     onStored(fileId)
-    onChange({ ...value, photos: [...value.photos, { id: uid('cp_'), kind, fileId, caption, at: now() }] })
+    const all = latest.current.photos
+    if (all.filter((p) => p.kind === kind).length >= GROUPS.find((g) => g.kind === kind)!.max) return
+    commit({ photos: [...all, { id: uid('cp_'), kind, fileId, caption, at: now() }] })
   }
   const person = value.personName.trim() || 'Vendor person'
   const sample = (kind: CompletionPhotoKind): (() => string) => {
@@ -111,20 +120,20 @@ export function VendorVerificationEditor({
     const caption = OTHER_SAMPLES[photos('other').length % OTHER_SAMPLES.length]
     return () => samplePhotoSvg(`Sample photo: ${caption}`)
   }
-  const update = (id: string, patch: Partial<CompletionPhoto>) => onChange({ ...value, photos: value.photos.map((p) => (p.id === id ? { ...p, ...patch } : p)) })
-  const remove = (id: string) => onChange({ ...value, photos: value.photos.filter((p) => p.id !== id) })
+  const update = (id: string, patch: Partial<CompletionPhoto>) => commit({ photos: latest.current.photos.map((p) => (p.id === id ? { ...p, ...patch } : p)) })
+  const remove = (id: string) => commit({ photos: latest.current.photos.filter((p) => p.id !== id) })
 
   return (
     <div className="space-y-5">
       <div className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
         <Field label="Vendor person's name" required error={tried && !value.personName.trim() ? 'This field is required' : undefined}>
-          <Input value={value.personName} maxLength={60} invalid={tried && !value.personName.trim()} onChange={(e) => onChange({ ...value, personName: e.target.value })} />
+          <Input value={value.personName} maxLength={60} invalid={tried && !value.personName.trim()} onChange={(e) => commit({ personName: e.target.value })} />
         </Field>
         <Field label="ID type" required error={tried && !value.idType ? 'This field is required' : undefined}>
-          <Select value={value.idType} invalid={tried && !value.idType} options={ID_TYPES.map((t) => ({ value: t, label: t }))} onChange={(e) => onChange({ ...value, idType: e.target.value })} />
+          <Select value={value.idType} invalid={tried && !value.idType} options={ID_TYPES.map((t) => ({ value: t, label: t }))} onChange={(e) => commit({ idType: e.target.value })} />
         </Field>
         <Field label="ID number (optional)">
-          <Input value={value.idNumber ?? ''} maxLength={30} placeholder="As printed on the card" onChange={(e) => onChange({ ...value, idNumber: e.target.value })} />
+          <Input value={value.idNumber ?? ''} maxLength={30} placeholder="As printed on the card" onChange={(e) => commit({ idNumber: e.target.value })} />
         </Field>
       </div>
 

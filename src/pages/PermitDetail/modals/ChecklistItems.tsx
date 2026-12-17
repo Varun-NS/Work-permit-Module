@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Camera, CircleCheck, MessageSquare } from 'lucide-react'
 import type { ChecklistAnswer, ChecklistItem, HelpdeskTicket } from '../../../types'
 import { HelpdeskTag, TicketChip } from '../../../components/permit/HelpdeskTicket'
@@ -27,13 +27,21 @@ export function ChecklistItems({
   onFileStored?: (fileId: string) => void
   /** Proof photos per item (Setup › Field Configuration) */
   proof?: { enabled: boolean; criticalRequired: boolean }
-  /** Facility items answered No raise a Helpdesk ticket */
-  helpdesk?: { enabled: boolean; tickets: Record<string, HelpdeskTicket>; onNo: (item: ChecklistItem) => void }
+  /** Marks facility items, and the ones already on this checklist's Helpdesk ticket */
+  helpdesk?: { enabled: boolean; tickets: Record<string, HelpdeskTicket> }
 }) {
   const [openComments, setOpenComments] = useState<Set<string>>(() => new Set(items.filter((i) => answers[i.id]?.comment).map((i) => i.id)))
-  const setValue = (id: string, value: string) => onChange({ ...answers, [id]: { ...answers[id], value } })
-  const setComment = (id: string, comment: string) => onChange({ ...answers, [id]: { ...answers[id], value: answers[id]?.value ?? '', comment } })
-  const setPhotos = (id: string, photos: string[]) => onChange({ ...answers, [id]: { ...answers[id], value: answers[id]?.value ?? '', photos } })
+  // Photos are saved in the background, so always change the latest answers (not the ones from when saving began).
+  const latest = useRef(answers)
+  latest.current = answers
+  const patch = (id: string, change: Partial<ChecklistAnswer>) => {
+    const prev = latest.current[id]
+    latest.current = { ...latest.current, [id]: { ...prev, value: prev?.value ?? '', ...change } }
+    onChange(latest.current)
+  }
+  const setValue = (id: string, value: string) => patch(id, { value })
+  const setComment = (id: string, comment: string) => patch(id, { comment })
+  const setPhotos = (id: string, photos: string[]) => patch(id, { photos })
   const needsProof = (item: ChecklistItem) => proof.criticalRequired && item.critical && item.answerType !== 'photo'
   const [openPhotos, setOpenPhotos] = useState<Set<string>>(
     () => new Set(items.filter((i) => (answers[i.id]?.photos?.length ?? 0) > 0 || needsProof(i)).map((i) => i.id)),
@@ -81,14 +89,7 @@ export function ChecklistItems({
                     </div>
                     <div className="mt-2.5 flex flex-wrap items-center gap-3">
                       {item.answerType === 'yesno' && (
-                        <YesNo
-                          name={item.question}
-                          value={v}
-                          onChange={(x) => {
-                            setValue(item.id, x)
-                            if (x === 'No' && v !== 'No' && helpdesk?.enabled && item.helpdesk) helpdesk.onNo(item)
-                          }}
-                        />
+                        <YesNo name={item.question} value={v} onChange={(x) => setValue(item.id, x)} />
                       )}
                       {item.answerType === 'text' && (
                         <Input className="max-w-[32.5rem]" value={v} maxLength={300} onChange={(e) => setValue(item.id, e.target.value)} placeholder="Type your answer" invalid={!!problem} />

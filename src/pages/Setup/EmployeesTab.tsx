@@ -161,6 +161,7 @@ export function EmployeesTab({ scope, onScope }: { scope: SiteScope; onScope: (s
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Employee" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="employees"
         rows={rows}
         rowKey={(e) => e.id}
         note={`${admins} admin${admins === 1 ? '' : 's'} · ${masters.employees.filter((e) => e.active).length} active`}

@@ -24,6 +24,7 @@ const WIDTH = { sm: 'sm:max-w-[27.5rem]', md: 'sm:max-w-[37.5rem]', lg: 'sm:max-
 
 export function Modal({ open, onClose, title, icon, children, footer, size = 'md', mobileFull, hideCancel }: Props) {
   const onCloseRef = useRef(onClose)
+  const dialogRef = useRef<HTMLDivElement>(null)
   onCloseRef.current = onClose
 
   useEffect(() => {
@@ -38,10 +39,17 @@ export function Modal({ open, onClose, title, icon, children, footer, size = 'md
     }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
+    // Keyboard focus moves into the pop-up (so Enter cannot press the button behind it) and back afterwards.
+    const before = document.activeElement
+    const dialog = dialogRef.current
+    const inside = !!dialog?.contains(before)
+    if (!inside) dialog?.focus({ preventScroll: true })
     return () => {
       window.removeEventListener('keydown', onKey)
       stack.splice(stack.indexOf(id), 1)
       if (stack.length === 0) document.body.style.overflow = ''
+      const lost = !document.activeElement || document.activeElement === document.body || !!dialog?.contains(document.activeElement)
+      if (!inside && lost && before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -54,9 +62,11 @@ export function Modal({ open, onClose, title, icon, children, footer, size = 'md
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 sm:p-6" onMouseDown={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className={`wp-anim-in flex flex-col bg-white shadow-2xl ${shell} ${WIDTH[size]}`}
+        className={`wp-anim-in flex outline-none flex-col bg-white shadow-2xl ${shell} ${WIDTH[size]}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">

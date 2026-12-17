@@ -9,6 +9,8 @@ import { Modal } from '../../components/ui/Modal'
 import { Toggle, Tooltip } from '../../components/ui/misc'
 import { ErrorBox } from '../PermitDetail/modals/shared'
 import { useStore } from '../../store/useStore'
+import type { SetupTab } from '../../components/layout/nav'
+import { ExcelTools } from './ExcelTools'
 
 export interface SiteScope {
   group: string
@@ -73,12 +75,19 @@ export function AddButton({ label, onClick, disabledReason }: { label: string; o
   )
 }
 
-/** "Summary (n)" card with a paginated lavender-header table. */
-export function SummaryCard<T>({ rows, columns, rowKey, empty, note }: { rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; empty?: string; note?: ReactNode }) {
+/** "Summary (n)" card with a paginated lavender-header table and the section's Excel download / upload links. */
+export function SummaryCard<T>({ rows, columns, rowKey, empty, note, excel }: { rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string; empty?: string; note?: ReactNode; excel: SetupTab }) {
   const { pageRows, startIndex, props } = usePagination(rows)
   return (
     <Card>
-      <CardHeader title={`Summary (${rows.length})`} right={note ? <span className="text-[0.8125rem] text-muted">{note}</span> : undefined} />
+      <CardHeader
+        title={
+          <>
+            Summary ({rows.length}){note && <span className="ml-4 text-[0.8125rem] text-muted">{note}</span>}
+          </>
+        }
+        right={<ExcelTools tab={excel} />}
+      />
       <DataTable columns={columns} rows={pageRows} rowKey={rowKey} startIndex={startIndex} empty={empty} compact />
       <Pagination {...props} />
     </Card>

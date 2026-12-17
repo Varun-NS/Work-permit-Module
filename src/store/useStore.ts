@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { AppNotification, ChecklistItem, ChecklistKind, HelpdeskTicket, PermitFilter, ProfileId, SavedFilter, Settings, WorkPermit } from '../types'
+import type { AppNotification, ChecklistAnswer, ChecklistItem, ChecklistKind, HelpdeskTicket, PermitFilter, ProfileId, SavedFilter, Settings, WorkPermit } from '../types'
 import { DEFAULT_SETTINGS, DEFAULT_WORK_HOURS, EMPLOYEES, generateSeed } from '../data/seed'
 import { PROFILE_BY_ID } from '../data/profiles'
 import { now } from '../lib/clock'
@@ -15,12 +15,12 @@ import { clearFiles, putFiles } from '../lib/files'
 import { refFor, uid } from '../lib/ids'
 import { fmtDate, fmtDateTime, fmtDuration } from '../lib/time'
 import { applyEdit, applySystemExpiry, applyTransition, isEndingSoon, isOverdue, makeLog, nextActor, notificationText, roleLabel, type ActionInput, type ActionKey, type TransitionResult } from './lifecycle'
-import { DEFAULT_HELPDESK_QUESTIONS, nextTicketNumber, raiseTicket } from './helpdesk'
+import { DEFAULT_HELPDESK_QUESTIONS, facilityIssues, mergeLegacyTickets, nextTicketNumber, raiseTicket, ticketSlot } from './helpdesk'
 import { afterHoursRecipients, isOpenAfterHours, windowEndFor, workHoursLabel, type AlertRecipient } from './workHours'
 import { buildPermit, editChanges, validateDraft, type DraftErrors, type Masters, type PermitDraft } from './permitDraft'
 
 export const STORE_KEY = 'socampus-wp-store'
-export const STORE_VERSION = 11
+export const STORE_VERSION = 12
 
 interface DemoData {
   masters: Masters
@@ -60,8 +60,8 @@ interface Actions {
   runReminderCheck: () => { permit: WorkPermit; overdue: boolean }[]
   /** Site work hours alert: permits still open when the day's work hours ended. Each permit/day alerts once. */
   runAfterHoursCheck: () => { permit: WorkPermit; recipients: AlertRecipient[] }[]
-  /** A facility checklist item was answered No: raise a Helpdesk ticket (or return the open one). */
-  raiseHelpdeskTicket: (permitId: string, checklist: ChecklistKind, item: ChecklistItem) => { ticket: HelpdeskTicket; existing: boolean } | null
+  /** "Raise Helpdesk Ticket" button: one ticket per checklist listing the facility items answered No (or adds new items to it). */
+  raiseHelpdeskTicket: (permitId: string, checklist: ChecklistKind, answers: Record<string, ChecklistAnswer>) => { ticket: HelpdeskTicket; added: number; updated: boolean } | null
   markNotificationsRead: (profileId: ProfileId) => void
   markNotificationRead: (id: string) => void
   saveFilter: (name: string, values: PermitFilter) => void
@@ -219,23 +219,24 @@ export const useStore = create<AppState>()(
           return raised
         },
 
-        raiseHelpdeskTicket: (permitId, checklist, item) => {
+        raiseHelpdeskTicket: (permitId, checklist, answers) => {
           const s = get()
           const p = s.permits.find((x) => x.id === permitId)
-          if (!p || !s.settings.features.helpdeskTickets || !item.helpdesk) return null
+          const slot = p && ticketSlot(p, s.profileId)
+          if (!p || !slot || !s.settings.features.helpdeskTickets) return null
           const loc = s.masters.locations.find((l) => l.id === p.locationId)
           const asset = p.assetType === 'Equipment' ? s.masters.assets.find((a) => a.id === p.assetId)?.name : undefined
-          const location = [loc ? `${loc.building} / ${loc.floor} / ${loc.location}` : '', asset].filter(Boolean).join(' · ')
-          const slot = checklist === 'readiness' && p.status === 'Suspended' ? 'issuer' : 'requester'
-          const res = raiseTicket(p, checklist, item, {
+          const items = (checklist === 'readiness' ? p.readinessChecklist : p.workChecklist).items
+          const res = raiseTicket(p, checklist, facilityIssues(items, answers), {
             number: nextTicketNumber(s.permits),
             at: now(),
             byName: PROFILE_BY_ID[s.profileId].name,
             byRole: roleLabel(s.profileId, slot),
-            location,
+            location: [loc ? `${loc.building} / ${loc.floor} / ${loc.location}` : '', asset].filter(Boolean).join(' · '),
           })
-          if (!res.existing) set({ permits: replace(res.permit) })
-          return { ticket: res.ticket, existing: res.existing }
+          if (!res) return null
+          set({ permits: replace(res.permit) })
+          return { ticket: res.ticket, added: res.added, updated: res.updated }
         },
 
         runAfterHoursCheck: () => {
@@ -288,6 +289,8 @@ export const useStore = create<AppState>()(
       name: STORE_KEY,
       version: STORE_VERSION,
       storage: safeStorage,
+      // A running tab that re-reads the saved data keeps its own profile (e.g. one window per role).
+      merge: (saved, current) => ({ ...current, ...(saved as Partial<AppState>), ...(current.seededOn ? { profileId: current.profileId } : {}) }),
       partialize: (s) => ({
         masters: s.masters,
         settings: s.settings,
@@ -309,12 +312,12 @@ export const useStore = create<AppState>()(
           const markHelpdesk = <T extends { items: ChecklistItem[] }>(c: T): T => ({ ...c, items: c.items.map((i) => (i.helpdesk === undefined ? { ...i, helpdesk: DEFAULT_HELPDESK_QUESTIONS.has(i.question) } : i)) })
           masters.checklists = masters.checklists.map(markHelpdesk)
           // v2 -> v3: permits get a title (the old description becomes the title)
-          const permits = (s.permits ?? []).map((p) => ({ ...p, title: p.title ?? p.description, readinessChecklist: markHelpdesk(p.readinessChecklist), workChecklist: markHelpdesk(p.workChecklist) }))
+          const permits = (s.permits ?? []).map((p) => ({ ...p, title: p.title ?? p.description, readinessChecklist: markHelpdesk(p.readinessChecklist), workChecklist: markHelpdesk(p.workChecklist), helpdeskTickets: mergeLegacyTickets(p.helpdeskTickets) }))
           // v3 -> v4: site work hours rule
           const settings: Settings = {
             ...s.settings,
             workHours: s.settings.workHours ?? structuredClone(DEFAULT_WORK_HOURS),
-            // v4 -> v5: extension requests need approval (by the issuer); v5 -> v6: Scan QR on Create; v6 -> v7: vendor photos at completion; v7 -> v8: photos optional by default; v8 -> v9: Safety & Performance analytics; v9 -> v10: checklist proof photos; v10 -> v11: Helpdesk tickets from facility checklist items
+            // v4 -> v5: extension requests need approval (by the issuer); v5 -> v6: Scan QR on Create; v6 -> v7: vendor photos at completion; v7 -> v8: photos optional by default; v8 -> v9: Safety & Performance analytics; v9 -> v10: checklist proof photos; v10 -> v11: Helpdesk tickets from facility checklist items; v11 -> v12: one ticket per checklist (older per-question tickets are merged above)
             extensionApprover: s.settings.extensionApprover ?? 'issuer',
             features: { ...s.settings.features, workHours: s.settings.features.workHours ?? true, extensionApproval: s.settings.features.extensionApproval ?? true, qrCreate: s.settings.features.qrCreate ?? true, vendorPhotos: s.settings.features.vendorPhotos ?? true, vendorPhotosRequired: s.settings.features.vendorPhotosRequired ?? false, analytics: s.settings.features.analytics ?? true, checklistPhotos: s.settings.features.checklistPhotos ?? true, checklistPhotosRequired: s.settings.features.checklistPhotosRequired ?? false, helpdeskTickets: s.settings.features.helpdeskTickets ?? true },
           }
@@ -327,6 +330,15 @@ export const useStore = create<AppState>()(
     },
   ),
 )
+
+/**
+ * Several tabs or windows share one saved copy. When another tab saves, read it here at once;
+ * otherwise this tab would later write its old copy over the other tab's changes.
+ */
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (e) => {
+    if (e.storageArea === localStorage && e.key === STORE_KEY && e.newValue) void useStore.persist.rehydrate()
+  })
 
 // ---- selectors ----
 export const useMe = () => PROFILE_BY_ID[useStore((s) => s.profileId)]

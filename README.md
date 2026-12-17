@@ -90,11 +90,11 @@ User menu extras:
 - Suggested demo script:
   1. Ravi: **Create Work Permit** → **Scan QR** (or Enter manually) → fill the rest for Hot Work → success pop-up → open the permit.
   2. Priya: Approve.
-  3. Ravi: Prepare Checklist. Answer "Fire extinguisher placed at site" **No** to show the block, then Yes. Tap the **camera** button on that item and add a proof photo (**Use sample photo** without a camera). Answer "Smoke detectors in the area isolated by BMS team" **No** to show the **Helpdesk ticket** pop-up (it does not block submission).
+  3. Ravi: Prepare Checklist. Answer "Fire extinguisher placed at site" **No** to show the block, then Yes. Tap the **camera** button on that item and add a proof photo (**Use sample photo** without a camera). Answer "Smoke detectors in the area isolated by BMS team" **No** and click **Raise Helpdesk Ticket** in the blue strip at the bottom (optional; it does not block submission).
   4. Arjun: Issue Permit.
   5. Meena: Validate.
   6. Ravi: Start Work, then Perform Work Checklist. Choose the ID type and add the vendor photo and ID card with **Use sample photo**, or a real photo (phones open the camera).
-  7. Priya: Review & Close, ticking "vendor photo and ID card checked" and entering the fire watch details. Open **Status Logs** to see every step (8 lifecycle entries plus one line per Helpdesk ticket raised), then **Print PDF**.
+  7. Priya: Review & Close, ticking "vendor photo and ID card checked" and entering the fire watch details. Open **Status Logs** to see every step (8 lifecycle entries plus a line when a Helpdesk ticket is raised or added to), then **Print PDF**.
 
 ---
 
@@ -117,7 +117,7 @@ Created on first load and on Reset. Every sample permit is driven through the re
 | WP-00011 | AHU-03 blower motor replacement | Validated | Electrical | Waiting for Ravi to start work |
 | WP-00012 | Chiller 1 refrigerant line brazing | Work In Progress | Hot Work | Ends 30 minutes after generation (expiry reminder) |
 | WP-00013 | Partition wall crack repair near workstation W-27 | Work In Progress | Civil and Others | Extended once through Request → Approve (Space permit) |
-| WP-00014 | Terrace handrail welding repair | Pending Review | Hot Work | Close needs the vendor photo check and fire watch details. "Area cleaned" was answered No, so Helpdesk ticket **HD-10421** (Housekeeping) is on the permit |
+| WP-00014 | Terrace handrail welding repair | Pending Review | Hot Work | Close needs the vendor photo check and fire watch details. "Area cleaned" was answered No and Ravi raised Helpdesk ticket **HD-10421** (Housekeeping) |
 | WP-00015 | Facade flood light replacement, east elevation | Suspended | Work at Height | Suspended during work (wind speed) |
 
 Each sample permit also has a fuller description (scope and method).
@@ -222,7 +222,7 @@ Shortcut cards (Work Permit, Create Work Permit if allowed, Insights, My Work Ar
 - **Readiness checklist (Prepare):**
   - Yes/No toggles, text, number and photo answers.
   - A comment per item and a red **Critical** tag.
-  - **Helpdesk tickets:** items that are facility issues (cleaning, safety precautions such as extinguishers, barricading, isolation, ventilation) carry a blue **Helpdesk** tag. Answering one **No** raises a ticket in the Helpdesk module (simulated) and shows a pop-up: "Ticket HD-10422 has been generated in Helpdesk", with the issue, category (Housekeeping / Safety precaution / Facility), location, "Assigned to: Facility Helpdesk team" and who raised it. The row then shows the ticket number. Each item gets one open ticket; answering No again shows "already open" instead of a duplicate. The vendor's own items (their tools, PPE, harness, competence) have no tag and raise no ticket. A critical item answered No still blocks submission, and its pop-up says so. The same applies on the Resume re-check and the work checklist (e.g. "Area cleaned", "Lockout and tagout removed and supply restored").
+  - **Helpdesk ticket (button):** items that are facility issues (cleaning, safety precautions such as extinguishers, barricading, isolation, ventilation) carry a blue **Helpdesk** tag. Nothing is raised automatically. When at least one of them is answered **No**, a strip above Submit shows how many, with a **Raise Helpdesk Ticket** button. **One ticket covers the whole checklist** and lists every facility item answered No, with its comment. The pop-up "Ticket HD-10422 has been generated in Helpdesk" shows the items, category (Housekeeping / Safety precaution / Facility), location, "Assigned to: Facility Helpdesk team" and who raised it. If more items are answered No later, the button returns as **Add to HD-10422** and adds them to the same ticket. The vendor's own items (their tools, PPE, harness, competence) have no tag and are never on a ticket. Raising a ticket is optional, and a critical item answered No still blocks submission. The same applies on the Resume re-check and the work checklist. After submission, the requester, approver, issuer, validator or reviewer can still raise it from the permit's checklist tab until the permit is closed.
   - **Proof photos:** a camera button on every item opens a photo strip. Add up to 3 photos per item with *Take / upload photo* (the rear camera on phones) or **Use sample photo**; tap × to remove one. A small count shows on the camera button. They are optional by default; turn on *Setup › Field Configuration › Proof photo mandatory for critical items* to require one on every critical item. The same proof photos are available on the Resume re-check and the work checklist items.
   - An "answered" counter, e.g. "7/7 answered · 3 critical".
   - A critical item answered **No** blocks submission and names the item.
@@ -316,7 +316,7 @@ A switch at the top chooses between two views:
 - **Approvals bell:** permits waiting for you, with the next step for each, plus links to My Work Area and Notifications.
 
 ### Print PDF
-Opens an A4 layout in a new tab and starts the print dialog once all photos (or the signature) have loaded; choose "Save as PDF" to download.
+Opens an A4 layout in a new tab and starts the print dialog once all photos (or the signature) have loaded; choose "Save as PDF" to download. The Sign-off table shows the sign-off in force: a step that was sent back shows as Pending until it is done again, and steps a rejected, cancelled or expired permit never reached show as Not done.
 
 It includes:
 - permit information, vendor and schedule;
@@ -339,7 +339,8 @@ Every screen has:
 - a **"What is this?"** note with examples (it can be hidden);
 - Group/Site with Search/Reset;
 - a *Summary (n)* table with S.No, View Detail, a Status toggle, Edit and pagination;
-- an **+ Add** button.
+- an **+ Add** button;
+- **Download Data**, **Download Template** and **Upload Excel** links (see *Excel download and upload* below).
 
 Items are never deleted; they are switched off, so old permits keep their history. Saves end with a green-tick success pop-up. If a save is blocked, an error box beside **Save** says what to fix.
 
@@ -348,13 +349,40 @@ Items are never deleted; they are switched off, so old permits keep their histor
 | Employees & Access | Name, employee ID, designation, email, mobile, **Admin / Normal** access | Unique employee ID and email; valid mobile. Demo profiles: only access can change, always active. At least one demo profile stays Admin; a warning appears before removing your own admin access |
 | Approval Mapping | Approver, issuer, validator, reviewer per Nature of Work | Only the four demo profiles can be chosen. Warnings when the issuer is also the validator, or the approver is also the issuer. Switching a mapping off blocks new permits of that type |
 | Nature of Work | Name, maximum length (1–24 h), fire watch on close, readiness and work checklists | Unique name. A new one gets a default mapping (Priya / Arjun / Meena / Priya). Inactive ones disappear from Create |
-| Checklists | Name, type (Readiness / Work), items | Add, edit, reorder (↑/↓) and delete items. Answer types: Yes/No, Text, Number, Photo. Only Yes/No items can be Critical, and Critical implies Mandatory. The **Helpdesk** column marks facility items whose No raises a Helpdesk ticket (Yes/No only; leave it off for the vendor's own items); the Summary shows how many each checklist has. A checklist used by an active Nature of Work cannot be switched off. Advice shown when a readiness checklist has no critical item |
+| Checklists | Name, type (Readiness / Work), items | Add, edit, reorder (↑/↓) and delete items. Answer types: Yes/No, Text, Number, Photo. Only Yes/No items can be Critical, and Critical implies Mandatory. The **Helpdesk** column marks facility items whose No can go on the checklist's Helpdesk ticket (Yes/No only; leave it off for the vendor's own items); the Summary shows how many each checklist has. A checklist used by an active Nature of Work cannot be switched off. Advice shown when a readiness checklist has no critical item |
 | Type of Work | Trade names | Unique name |
 | Locations | Building › Floor › Location code (+ optional block) | Building and floor suggested as you type; unique code. A location with active equipment cannot be switched off |
 | Equipment | Name, category, location | Unique name; category suggested; location picked Building › Floor › Location |
 | Vendors | Name, contact person, mobile | Unique name; valid mobile. The contact fills in on Create |
 | Time Rules | **Extension approval**: on/off, and who decides (Issuer or Approver). **Site work hours**: allowed hours (15-minute steps), the people to alert if work is not closed by the end time (picked from Employees, shown as removable chips), and "also alert the permit's requester and issuer". Also: validation window (0–240 min), expiry reminder (5–240 min), maximum extensions (1–5), automatic expiry | Work hours: end after start, at least 1 hour, at least one active person to alert. Switching off a safety rule asks for confirmation |
 | Field Configuration | Vendor photos at completion, Vendor photos mandatory (off by default), Proof photos on checklist items, Proof photo mandatory for critical items (off by default), Helpdesk tickets from checklists, Scan QR on Create, Safety & Performance analytics, PO Reference field, EHS Details section, Reject, Send Back, Suspend/Resume, Reopen, Fire watch on closure | Rows tagged *Proposed*; switching off a safety control asks for confirmation |
+
+### Excel download and upload
+
+Every Setup screen has three links at the top of its table:
+
+- **Download Data:** the current records as `.xlsx`, in the same layout as the template, so the file can be edited and uploaded again.
+- **Download Template:** an empty `.xlsx` with the headings (required ones marked \*), dropdowns for fixed choices and existing records, and an *Instructions* sheet with examples. For Time Rules and Field Configuration the setting names are already filled in.
+- **Upload Excel:** reads the filled file and shows a preview: how many records are new, updated or unchanged, what changes in each (old → new), and warnings such as a safety control being switched off. Nothing is saved until **Confirm Upload**.
+
+| Screen | One row is | Matched by |
+|---|---|---|
+| Employees & Access | an employee | Employee ID |
+| Approval Mapping | a Nature of Work | Nature of Work |
+| Nature of Work | a permit type | Nature of Work |
+| Checklists | a question (repeat the checklist name and type on each row) | Checklist Name + Question |
+| Type of Work | a type of work | Type of Work |
+| Locations | a location | Location Code |
+| Equipment | an equipment item | Equipment Name |
+| Vendors | a vendor | Vendor Name |
+| Time Rules, Field Configuration | a setting | Setting |
+
+Rules:
+- A match is updated; anything else is added. **Nothing is deleted**: records not in the file stay as they are. To rename a record, use Edit on the screen, because a changed name in Excel is a new record.
+- Blank optional cells keep the current value (or use the default for a new record). Blank required cells are errors.
+- The same checks as the on-screen forms apply (unique IDs and emails, mobile numbers, locations in use, at least one admin, limits on time rules…). If any row has an error, the preview lists the row, column and problem, and **nothing from the file is saved**.
+- Suggested order for a new site: Locations → Equipment; Checklists → Nature of Work → Approval Mapping; the rest in any order.
+- `.xlsx` only, up to 5 MB and 2,000 rows. The file is read in the browser and is not sent anywhere.
 
 ### Switches and defaults
 
@@ -372,7 +400,7 @@ Every proposed behaviour can be switched in Setup. The live state of each is als
 | Vendor photos mandatory | Field Configuration | **Off** | Photos optional (on = vendor and ID card photos required) |
 | Proof photos on checklist items | Field Configuration | On | No camera button on checklist items |
 | Proof photo mandatory for critical items | Field Configuration | **Off** | Proof photos optional (on = every critical item needs one) |
-| Helpdesk tickets from checklists | Field Configuration (items: Setup › Checklists) | On | A No on a facility item raises no ticket and the Helpdesk tags are hidden |
+| Helpdesk tickets from checklists | Field Configuration (items: Setup › Checklists) | On | The Raise Helpdesk Ticket button and the Helpdesk tags are hidden |
 | Scan QR on Create | Field Configuration | On | Create opens the form directly |
 | Safety & Performance analytics | Field Configuration | On | Insights shows only the tiles, the two charts and the expiring list |
 | PO Reference field / EHS Details | Field Configuration | On | Field hidden |
@@ -413,7 +441,7 @@ Rules enforced in one place (`src/store/lifecycle.ts`):
 - Only the authorised person can act. The Actions menu shows nothing else, and the state machine rejects anything else.
 - Reasons are mandatory for reject, cancel, suspend, reopen, every send-back, Request Extension and Reject Extension.
 - A critical checklist item answered **No** blocks submission.
-- A **No** on a facility checklist item (ticked *Helpdesk* in Setup › Checklists) raises one Helpdesk ticket per item. It is recorded on the permit (Overview › Helpdesk Tickets, the checklist tabs, the print-out) and in the status log as "Helpdesk ticket raised" without changing the status (`src/store/helpdesk.ts`). Tickets are numbered HD-10421, HD-10422… across the site. In this demo the Helpdesk module itself is simulated, so tickets stay *Open*.
+- **Raise Helpdesk Ticket** creates at most one ticket per checklist (readiness, work) on a permit, listing the facility items (ticked *Helpdesk* in Setup › Checklists) answered No. It is recorded on the permit (Overview › Helpdesk Tickets, the checklist tabs, the print-out) and in the status log as "Helpdesk ticket raised", or "Helpdesk ticket updated" when items are added, without changing the status (`src/store/helpdesk.ts`). Tickets are numbered HD-10421, HD-10422… across the site. In this demo the Helpdesk module itself is simulated, so tickets stay *Open*.
 - Proof photos (up to 3 per checklist item) are optional unless *Proof photo mandatory for critical items* is on; then every answered critical item needs at least one, on the readiness checklist, the resume re-check and the work checklist. The status log records how many proof photos were attached, and they appear on the checklist tabs and the printed permit.
 - The work checklist needs the vendor person's name and ID type. The vendor photo and ID card photo are also needed when *Vendor photos mandatory* is on (off by default). If vendor photos are switched off, a signature is needed instead. When photos were taken, closing needs the reviewer's "checked" confirmation. Actual start and end times are recorded.
 - Resuming a suspended permit requires answering the readiness checklist again.
@@ -454,10 +482,11 @@ The same list, with live on/off states, is in **About this demo** in the user me
 - Approvals bell, My Work Area, notification list.
 - My Insights (per-person activity).
 - Proof photos on checklist items ⚙︎, optionally mandatory for critical items ⚙︎.
-- Helpdesk ticket when a facility checklist item is answered No ⚙︎ (simulated Helpdesk).
+- Raise Helpdesk Ticket button when facility checklist items are answered No, one ticket per checklist ⚙︎ (simulated Helpdesk).
 - Safety & Performance analytics on Insights ⚙︎: KPIs, time in each stage, raised vs closed, exceptions, live work by area, vendor scorecard.
 - Permit page tabs and Overview fields shown only once they have content.
 - Interface scaling for different screen sizes.
+- Excel download, template and upload on every Setup screen.
 - Setup screens for every list, with plain-language help. The guide shows a Configuration tab but not its contents.
 
 ---
@@ -474,10 +503,12 @@ src/
     useStore.ts            central zustand store (persisted), actions, reminders, migrations
     access.ts              Admin / Normal access and role labels from employees + Approval Mapping
     setupRules.ts          Setup validation and safety rules (pure)
+    settingRows.ts         the rows of Time Rules and Field Configuration
+    setupSheets.ts         Excel files for every Setup screen: columns, rows, and turning an upload into checked changes (pure)
     filters.ts             list filtering and URL sync (pure)
     reports.ts             CSV report builders (pure)
     insights.ts            Site Overview and My Insights calculations (pure)
-    helpdesk.ts            Helpdesk tickets from facility checklist items: numbering, one open ticket per item, status log entry (pure)
+    helpdesk.ts            Helpdesk tickets from facility checklist items: numbering, one ticket per checklist, status log entry (pure)
     analytics.ts           Safety & Performance: KPIs, stage times, trend, exceptions, live areas, vendor scorecard (pure)
     lookups.ts             list lookups for the UI
   data/
@@ -485,24 +516,25 @@ src/
     seed.ts                lists, employees, settings and the 15 sample permits
     featureCatalog.ts      documented vs proposed feature list (About this demo)
     qrTags.ts              demo equipment QR stickers (code → equipment + maintenance vendor) and how a scan fills the form
-  lib/                     time (IST, dd-mm-yyyy HH:mm), demo clock, useNow, IndexedDB files (+ tracker), CSV, ids, status colours, samplePhotos (illustrated vendor / ID card / site samples for the sample data and "Use sample photo")
+  lib/                     time (IST, dd-mm-yyyy HH:mm), demo clock, useNow, IndexedDB files (+ tracker), CSV, excel (reads and writes the Setup .xlsx files), ids, status colours, samplePhotos (illustrated vendor / ID card / site samples for the sample data and "Use sample photo")
   components/
     layout/                top bar, side rail, drawer, approvals bell, profile menu, about modal, nav lists
     ui/                    button, card, table, pagination, tabs, fields, date-time input, file input, modal, confirm and success pop-ups, toast, signature pad
-    permit/                list table, filter card, photo capture/thumbnail and checklist proof photos (Photo), VendorVerification (editor + view), spare parts editor, QrScan (Create chooser + simulated scanner), HelpdeskTicket (ticket pop-up, tag and label)
+    permit/                list table, filter card, photo capture/thumbnail and checklist proof photos (Photo), VendorVerification (editor + view), spare parts editor, QrScan (Create chooser + simulated scanner), HelpdeskTicket (Raise Helpdesk Ticket strip, pop-up, tag and label)
     insights/              Analytics (Safety & Performance section on Insights)
   pages/
     Home, WorkPermitList, PermitForm (create + edit), Insights, MyWorkArea, PrintPermit
     PermitDetail/          index (header, notices), ActionsMenu, actionMeta, useRunAction,
                            tabs/ (overview, checklist, spare parts, attachments, status logs),
                            modals/ (confirm/reason, readiness, work checklist, extend / request extension, extension decision, close)
-    Setup/                 index (tab bar, access check), common (filter bar, summary table, help note, form pop-up),
+    Setup/                 index (tab bar, access check), common (filter bar, summary table, help note, form pop-up), ExcelTools (download / upload links and upload preview),
                            EmployeesTab, ApprovalMappingTab, PermitTypeTab (Nature of Work), ChecklistMasterTab,
                            TypeOfWorkTab, PlacesTabs (Locations, Equipment, Vendors), SettingsTabs (Time Rules, Field Configuration), WorkHoursModal
 ```
 
 **Storage**
-- **localStorage** key `socampus-wp-store`, version 11. It holds the demo state: lists and employees, settings, permits, notifications, reminder history, the current profile and saved filters. Older saved data is upgraded automatically and all permits are kept: version 1 gains the employee directory, versions 1–2 gain permit titles (the old description becomes the title), versions 1–3 gain the site work hours rule (07:00–21:00, switched on), versions 1–4 gain extension approval (on, decided by the issuer), versions 1–5 gain the Scan QR switch (on), versions 1–6 gain vendor photos at completion (on; older submitted permits keep their signature), versions 1–7 gain "Vendor photos mandatory" (off), versions 1–8 gain the Safety & Performance analytics switch (on), versions 1–9 gain checklist proof photos (on; mandatory for critical items off), and versions 1–10 gain Helpdesk tickets (on; the sample facility items in existing checklists and permits are marked automatically).
+- **localStorage** key `socampus-wp-store`, version 12. It holds the demo state: lists and employees, settings, permits, notifications, reminder history, the current profile and saved filters. Older saved data is upgraded automatically and all permits are kept: version 1 gains the employee directory, versions 1–2 gain permit titles (the old description becomes the title), versions 1–3 gain the site work hours rule (07:00–21:00, switched on), versions 1–4 gain extension approval (on, decided by the issuer), versions 1–5 gain the Scan QR switch (on), versions 1–6 gain vendor photos at completion (on; older submitted permits keep their signature), versions 1–7 gain "Vendor photos mandatory" (off), versions 1–8 gain the Safety & Performance analytics switch (on), versions 1–9 gain checklist proof photos (on; mandatory for critical items off), versions 1–10 gain Helpdesk tickets (on; the sample facility items in existing checklists and permits are marked automatically), and version 11's one-ticket-per-question tickets are merged into one per checklist.
+- **Several tabs or windows:** tabs of the same browser share this data and update each other at once, so you can demo with one window per role. Each open tab keeps its own profile until it is refreshed; after a refresh it uses the profile that was last active.
 - **IndexedDB** database `socampus-work-permit`, store `files`. It holds attachments, checklist photos, vendor verification photos and signatures as data URLs. This keeps large files out of the localStorage quota.
 
 **Screen sizes:** all sizes are in `rem`, so the whole interface scales from one base text size set per screen width in `src/index.css`:
@@ -519,9 +551,9 @@ The top bar height (`--spacing-header`, 4.5 rem) and the side rail width (`--spa
 
 On phones, form fields use 16 px text so iPhones don't zoom the page when a field is tapped. Printing always uses 16 px. Checked at 1920×1080, 1536×864, 1440×900, 1280×720, 1024×768, 768×1024 and 390×844: no sideways page scroll, the top bar fits and pop-ups fit. At 1280 px and below the permit list shows every column without scrolling.
 
-**Performance:** Insights (charts), Setup and the print page load on demand.
+**Performance:** Insights (charts), Setup and the print page load on demand. The Excel library (about 250 kB compressed) loads only when an Excel link in Setup is used.
 
-**Stack:** React 19, TypeScript 7, Vite 8, Tailwind CSS v4, React Router 8, Zustand 5, Recharts 3, signature_pad, idb-keyval, date-fns 4 (+ @date-fns/tz, Asia/Kolkata), lucide-react.
+**Stack:** React 19, TypeScript 7, Vite 8, Tailwind CSS v4, React Router 8, Zustand 5, Recharts 3, ExcelJS 4, signature_pad, idb-keyval, date-fns 4 (+ @date-fns/tz, Asia/Kolkata), lucide-react.
 
 ---
 
@@ -558,4 +590,5 @@ Later additions:
 - Vendor photo and ID card photos (plus other photos) instead of the signature, checked by the reviewer at closure.
 - Safety & Performance analytics on Insights.
 - Proof photos on readiness and work checklist items.
-- Helpdesk ticket pop-up when a facility checklist item is answered No.
+- Raise Helpdesk Ticket button on checklists: one ticket per checklist, never automatic.
+- Excel on every Setup screen: Download Data, Download Template, Upload Excel with a preview.

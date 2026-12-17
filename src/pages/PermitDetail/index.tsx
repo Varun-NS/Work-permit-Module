@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, CalendarPlus, CircleX, Clock, Mail, MapPin, Pencil, Printer, TriangleAlert } from 'lucide-react'
 import type { WorkPermit } from '../../types'
@@ -7,7 +7,7 @@ import { Breadcrumb, EmptyState, StatusBadge, Tooltip } from '../../components/u
 import { SubTabs } from '../../components/ui/Tabs'
 import { useStore } from '../../store/useStore'
 import { useLookups } from '../../store/lookups'
-import { availableActions, isEndingSoon, isOverdue, nextSlot, actorFor, SLOT_LABEL, type ActionKey } from '../../store/lifecycle'
+import { availableActions, canAutoExpire, isEndingSoon, isOverdue, nextSlot, actorFor, SLOT_LABEL, type ActionKey } from '../../store/lifecycle'
 import { PROFILE_BY_ID } from '../../data/profiles'
 import { fmtDateTime, fmtDuration } from '../../lib/time'
 import { now } from '../../lib/clock'
@@ -96,8 +96,10 @@ function Notices({ p }: { p: WorkPermit }) {
   if (isOverdue(p, t))
     out.push(
       <Banner key="od" tone="red" icon={<Clock size={18} />}>
-        <strong>Overdue by {fmtDuration(t - p.plannedEnd)}.</strong> Planned end was {fmtDateTime(p.plannedEnd)}. Work in progress is not expired automatically: {settings.features.extensionApproval ? 'request an extension' : 'extend the permit'}
-        or submit the work checklist.
+        <strong>Overdue by {fmtDuration(t - p.plannedEnd)}.</strong> Planned end was {fmtDateTime(p.plannedEnd)}. Work in progress is not expired automatically:{' '}
+        {p.status === 'Suspended'
+          ? 'resume the permit first, then extend it or submit the work checklist.'
+          : `${settings.features.extensionApproval ? 'request an extension' : 'extend the permit'} or submit the work checklist.`}
       </Banner>,
     )
   else if (isEndingSoon(p, t, settings))
@@ -108,7 +110,9 @@ function Notices({ p }: { p: WorkPermit }) {
           ? settings.features.extensionApproval
             ? ' Request an extension if more time is needed.'
             : ' Extend the permit if more time is needed.'
-          : ' The permit expires automatically if not extended.'}
+          : settings.features.autoExpiry && canAutoExpire(p)
+            ? ' The permit expires automatically when the planned end passes.'
+            : ''}
       </Banner>,
     )
   return <>{out}</>
@@ -135,6 +139,8 @@ export default function PermitDetail() {
   const L = useLookups()
   const [tab, setTab] = useState('overview')
   const [modal, setModal] = useState<ActionKey | null>(null)
+  // Browser Back / Forward to another permit must not carry an open action pop-up over to it.
+  useEffect(() => setModal(null), [id])
 
   const ordered = useMemo(() => [...permits].sort((a, b) => b.reference.localeCompare(a.reference)), [permits])
   const idx = ordered.findIndex((p) => p.id === id)

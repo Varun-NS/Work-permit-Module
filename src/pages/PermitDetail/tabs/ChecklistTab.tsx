@@ -8,7 +8,7 @@ import { proofCount, waitingText } from '../../../store/lifecycle'
 import { ticketsByItem } from '../../../store/helpdesk'
 import { CriticalTag } from '../modals/shared'
 import { PhotoThumb } from '../../../components/permit/Photo'
-import { TicketChip } from '../../../components/permit/HelpdeskTicket'
+import { HelpdeskBar, TicketChip } from '../../../components/permit/HelpdeskTicket'
 import type { HelpdeskTicket } from '../../../types'
 
 function Answer({ type, value, question }: { type: string; value?: string; question: string }) {
@@ -111,6 +111,7 @@ export function ChecklistTab({ permit, kind }: { permit: WorkPermit; kind: 'read
           The issuer sent this checklist back. The answers below are the previous submission; it must be prepared again.
         </div>
       )}
+      <HelpdeskBar permit={permit} checklist={kind} answers={response.answers} />
       <AnswersTable snapshot={snapshot} response={response} tickets={ticketsByItem(permit, kind)} />
       {work && (
         <div className="grid gap-4 md:grid-cols-2">

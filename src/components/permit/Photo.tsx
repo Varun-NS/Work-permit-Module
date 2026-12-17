@@ -127,6 +127,8 @@ export function ProofPhotos({
   const ref = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const latest = useRef(value)
+  latest.current = value
   const short = question.length > 60 ? question.slice(0, 57) + '…' : question
 
   const store = async (make: () => Promise<string>) => {
@@ -135,7 +137,7 @@ export function ProofPhotos({
     try {
       const id = await putFile(await make())
       onStored?.(id)
-      onChange([...value, id])
+      onChange([...latest.current, id])
     } catch (e) {
       setError('Could not save the photo: ' + String(e instanceof Error ? e.message : e))
     } finally {

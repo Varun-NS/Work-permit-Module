@@ -30,7 +30,7 @@ import { buildPermit, emptyDraft, type Masters, type PermitDraft } from '../stor
 import { HOUR, MIN, dayKey, istAt } from '../lib/time'
 import { refFor, uid } from '../lib/ids'
 import { idCardSvg, samplePhotoSvg, vendorPersonSvg } from '../lib/samplePhotos'
-import { DEFAULT_HELPDESK_QUESTIONS, nextTicketNumber, raiseTicket } from '../store/helpdesk'
+import { DEFAULT_HELPDESK_QUESTIONS, facilityIssues, nextTicketNumber, raiseTicket } from '../store/helpdesk'
 
 // ---------------------------------------------------------------------------
 // Masters
@@ -175,7 +175,7 @@ function checklists(): ChecklistTemplate[] {
       ],
     },
   ]
-  // Facility items (cleaning, safety precautions): a No raises a Helpdesk ticket. Vendor's own items do not.
+  // Facility items (cleaning, safety precautions): a No can go on the checklist's Helpdesk ticket. Vendor's own items cannot.
   for (const c of list) for (const i of c.items) if (DEFAULT_HELPDESK_QUESTIONS.has(i.question)) i.helpdesk = true
   return list
 }
@@ -409,20 +409,17 @@ export function generateSeed(nowTs: number): SeedResult {
     if (it && input.work) input.work.answers[it.id] = { value: 'No', comment: 'Welding slag and primer drips left on the terrace floor' }
     return input
   }
-  /** Raise a sample Helpdesk ticket on an already generated permit (keeps the status log in time order). */
-  const seedTicket = (p: WorkPermit, checklist: 'readiness' | 'work', question: string, at: number) => {
-    const item = (checklist === 'readiness' ? p.readinessChecklist : p.workChecklist).items.find((i) => i.question === question)
-    if (!item) return
+  /** Raise the sample Helpdesk ticket for a submitted work checklist (keeps the status log in time order). */
+  const seedTicket = (p: WorkPermit, at: number) => {
     const loc = LOCATIONS.find((l) => l.id === p.locationId)
-    const res = raiseTicket(p, checklist, item, {
+    const res = raiseTicket(p, 'work', facilityIssues(p.workChecklist.items, p.work?.answers ?? {}), {
       number: nextTicketNumber(permits),
       at,
       byName: 'Ravi Kumar',
       byRole: roleLabel('ravi', 'requester'),
       location: loc ? `${loc.building} / ${loc.floor} / ${loc.location}` : '-',
     })
-    const next = { ...res.permit, statusLog: [...res.permit.statusLog].sort((a, b) => a.at - b.at) }
-    permits[permits.indexOf(p)] = next
+    if (res) permits[permits.indexOf(p)] = { ...res.permit, statusLog: [...res.permit.statusLog].sort((a, b) => a.at - b.at) }
   }
 
   // 1. Closed — Hot Work, full cycle with fire watch
@@ -731,8 +728,8 @@ export function generateSeed(nowTs: number): SeedResult {
       },
     ],
   )
-  // "Area cleaned" was answered No, which raised a housekeeping ticket in Helpdesk just before submission
-  seedTicket(p14, 'work', 'Area cleaned', r(-82))
+  // "Area cleaned" was answered No and Ravi pressed "Raise Helpdesk Ticket" just before submitting
+  seedTicket(p14, r(-82))
 
   // 15. Suspended — was in progress
   const s15 = q15(r(-90))

@@ -29,7 +29,7 @@ function PermitsCard({ title, rows, empty, withTodo }: { title: string; rows: Pa
                   key: 'todo',
                   header: 'Your Action',
                   minWidth: 170,
-                  render: (p) => <span className="font-semibold text-navy first-letter:uppercase">{nextSlot(p)?.todo}</span>,
+                  render: (p) => <span className="inline-block font-semibold text-navy first-letter:uppercase">{nextSlot(p)?.todo}</span>,
                 },
               ]
             : []

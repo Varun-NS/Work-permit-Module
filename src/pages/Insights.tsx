@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStartCreate } from '../components/permit/QrScan'
 import { useNavigate } from 'react-router'
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from 'recharts'
@@ -98,6 +98,8 @@ export default function Insights() {
   const [view, setView] = useState<'mine' | 'site'>('mine')
   const [drill, setDrill] = useState<{ title: string; ids: string[] } | null>(null)
   const mine = view === 'mine'
+  // The opened permit list belongs to one period and one person.
+  useEffect(() => setDrill(null), [range, custom.from, custom.to, me.id])
 
   // Site Overview: permits raised in the range, by current status. My Insights: what this person did (status log).
   const scoped = useMemo(() => (customError ? [] : inRange(permits, dates)), [permits, dates.from, dates.to, customError])

@@ -14,7 +14,7 @@ import { deleteFile, putFile } from '../../../lib/files'
 import { useFileTracker } from '../../../lib/useFileTracker'
 import { PROFILE_BY_ID } from '../../../data/profiles'
 import { useRunAction } from '../useRunAction'
-import { useHelpdeskNo } from '../../../components/permit/HelpdeskTicket'
+import { HelpdeskBar } from '../../../components/permit/HelpdeskTicket'
 import { ticketsByItem } from '../../../store/helpdesk'
 import { ChecklistItems, problemMap, scrollToFirstProblem, type Answers } from './ChecklistItems'
 import { ErrorBox } from './shared'
@@ -35,7 +35,6 @@ export function WorkChecklistModal({ permit, onClose }: { permit: WorkPermit; on
   const photosRequired = useStore((s) => s.settings.features.vendorPhotosRequired)
   const proof = proofRules(useStore((s) => s.settings))
   const helpdeskOn = useStore((s) => s.settings.features.helpdeskTickets)
-  const onNo = useHelpdeskNo(permit.id, 'work')
   const [verification, setVerification] = useState<VendorVerification>(() =>
     permit.work?.verification ? structuredClone(permit.work.verification) : { personName: permit.vendorContact, idType: '', idNumber: '', photos: [] },
   )
@@ -111,6 +110,7 @@ export function WorkChecklistModal({ permit, onClose }: { permit: WorkPermit; on
       mobileFull
       footer={
         <div className="flex w-full flex-col items-center gap-3">
+          <HelpdeskBar permit={permit} checklist="work" answers={answers} />
           <div className="text-center">
             <div className="text-[0.9375rem] font-semibold text-ink sm:text-[1rem]">Are you sure to submit the Work Checklist? (On behalf of Vendor)</div>
             <div className="mt-1 text-[0.75rem] text-muted">
@@ -137,7 +137,7 @@ export function WorkChecklistModal({ permit, onClose }: { permit: WorkPermit; on
         problems={problems}
         onFileStored={files.track}
         proof={proof}
-        helpdesk={{ enabled: helpdeskOn, tickets: ticketsByItem(permit, 'work'), onNo }}
+        helpdesk={{ enabled: helpdeskOn, tickets: ticketsByItem(permit, 'work') }}
         onChange={(a) => {
           setAnswers(a)
           setError('')

@@ -127,8 +127,10 @@ export function validateDraft(d: PermitDraft, m: Masters, settings: Settings, no
     else if (!MOBILE_RE.test(d.requesteeMobile.trim())) e.requesteeMobile = 'Enter a valid 10-digit mobile number'
     if (d.requesteeEmail.trim() && !EMAIL_RE.test(d.requesteeEmail.trim())) e.requesteeEmail = 'Enter a valid email address'
   }
-  if (d.assetType === 'Equipment' && !d.assetId) e.assetId = req
-  if (!d.locationId) e.locationId = req
+  // Equipment brings its own location, so a problem with it is shown on the Equipment field (the only one visible)
+  const equipment = d.assetType === 'Equipment'
+  if (equipment && !d.assetId) e.assetId = req
+  else if (!d.locationId) e[equipment ? 'assetId' : 'locationId'] = equipment ? 'This equipment has no location (see Setup)' : req
   if (!d.typeOfRequest) e.typeOfRequest = req
   if (!d.typeOfWorkId) e.typeOfWorkId = req
   if (!d.permitTypeId) e.permitTypeId = req
@@ -161,7 +163,7 @@ export function validateDraft(d: PermitDraft, m: Masters, settings: Settings, no
     const asset = d.assetType === 'Equipment' ? m.assets.find((x) => x.id === d.assetId) : undefined
     if (asset && asset.active === false) e.assetId = `${asset.name} has been deactivated in Setup`
     const loc = m.locations.find((x) => x.id === d.locationId)
-    if (loc && loc.active === false) e.locationId = `${loc.location} has been deactivated in Setup`
+    if (loc && loc.active === false) e[equipment ? 'assetId' : 'locationId'] ??= `${loc.location} has been deactivated in Setup`
   }
   // Site work hours (Setup > Time Rules): start and end inside the daily window, same day
   const wh = checkWorkWindow(d.plannedStart, d.plannedEnd, settings)
@@ -179,7 +181,7 @@ export function snapshotChecklist(m: Masters, id: string): ChecklistSnapshot {
 /** Build a new Requested permit (the "Create" transition). Assumes validateDraft passed. */
 export function buildPermit(d: PermitDraft, m: Masters, requesterId: ProfileId, reference: string, now: number): WorkPermit {
   const pt = m.permitTypes.find((t) => t.id === d.permitTypeId)!
-  const map = m.mappings.find((x) => x.permitTypeId === pt.id)!
+  const map = (m.mappings.find((x) => x.permitTypeId === pt.id && x.active) ?? m.mappings.find((x) => x.permitTypeId === pt.id))!
   const prof = PROFILE_BY_ID[requesterId]
   return {
     id: uid('wp_'),

@@ -150,6 +150,7 @@ export function PermitTypeTab({ scope, onScope }: { scope: SiteScope; onScope: (
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Nature of Work" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="permit-type"
         rows={rows}
         rowKey={(t) => t.id}
         columns={[

@@ -153,6 +153,7 @@ export default function PermitForm() {
   }
 
   const submit = () => {
+    if (saving || created) return // e.g. Enter pressed again while the success pop-up is open
     setSubmitted(true)
     const errs = validateDraft(d, masters, settings, now(), editing)
     setErrors(errs)

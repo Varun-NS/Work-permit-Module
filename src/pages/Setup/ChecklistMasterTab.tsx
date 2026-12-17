@@ -160,7 +160,7 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
           <span>Answer Type</span>
           <span>Mandatory</span>
           <span>Critical</span>
-          <span title='Facility item: a "No" raises a Helpdesk ticket'>Helpdesk</span>
+          <span title="Facility item: a No can be reported with the Raise Helpdesk Ticket button">Helpdesk</span>
           <span />
         </div>
         <ol className="space-y-2">
@@ -207,7 +207,7 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
                 </label>
                 <label
                   className={`inline-flex items-center gap-2 text-[0.875rem] ${it.answerType !== 'yesno' ? 'opacity-40' : ''}`}
-                  title={it.answerType !== 'yesno' ? 'Only Yes/No items can raise a Helpdesk ticket' : 'Facility item (cleaning, safety precaution): a "No" raises a Helpdesk ticket. Leave off for the vendor\'s own items.'}
+                  title={it.answerType !== 'yesno' ? 'Only Yes/No items can go on a Helpdesk ticket' : 'Facility item (cleaning, safety precaution): a "No" can be reported on a Helpdesk ticket. Leave off for the vendor\'s own items.'}
                 >
                   <input
                     type="checkbox"
@@ -215,9 +215,9 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
                     disabled={it.answerType !== 'yesno'}
                     checked={!!it.helpdesk}
                     onChange={(e) => patch(it.id, { helpdesk: e.target.checked })}
-                    aria-label={`Raise Helpdesk ticket on No, item ${idx + 1}`}
+                    aria-label={`Can go on a Helpdesk ticket, item ${idx + 1}`}
                   />
-                  <span className="lg:hidden">Raise Helpdesk ticket on No</span>
+                  <span className="lg:hidden">Helpdesk item</span>
                   <span className="hidden lg:inline">{it.helpdesk ? 'Yes' : 'No'}</span>
                 </label>
                 <button
@@ -239,7 +239,7 @@ function ChecklistEditor({ editing, onClose }: { editing?: ChecklistTemplate; on
         {errors.warning && d.items.length > 0 && <div className="mt-3 text-[0.8125rem] text-[#B45309]">Note: {errors.warning}</div>}
         <p className="mt-3 text-[0.8125rem] text-muted">
           Critical items are always mandatory. A critical Yes/No item answered No blocks submission of the checklist. Tick <strong>Helpdesk</strong> for facility items (cleaning, safety
-          precautions such as barricading or isolation): answering No raises a Helpdesk ticket for the facility team. Leave it off for the vendor's own items (their tools, PPE, competence).
+          precautions such as barricading or isolation): when one is answered No, the person can press Raise Helpdesk Ticket. Leave it off for the vendor's own items (their tools, PPE, competence).
         </p>
       </div>
     </Modal>
@@ -257,10 +257,11 @@ export function ChecklistMasterTab({ scope, onScope }: { scope: SiteScope; onSco
     <>
       <HelpNote examples={['Fire extinguisher placed at site (Critical)', 'Area cleaned', 'Photo of the work area']}>
         The safety questions people answer. A <strong>Readiness</strong> checklist is filled before work is issued; a <strong>Work</strong> checklist when the job is finished.
-        Mark an item <strong>Critical</strong> if a "No" answer must stop the permit. Tick <strong>Helpdesk</strong> on facility items (cleaning, safety precautions) so a "No" raises a Helpdesk ticket; leave it off for the vendor's own items. Use the ↑ ↓ arrows to change the order. After saving, link the checklist to a Nature of Work.
+        Mark an item <strong>Critical</strong> if a "No" answer must stop the permit. Tick <strong>Helpdesk</strong> on facility items (cleaning, safety precautions) so a "No" can be reported with the <strong>Raise Helpdesk Ticket</strong> button; leave it off for the vendor's own items. Use the ↑ ↓ arrows to change the order. After saving, link the checklist to a Nature of Work.
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Checklist" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="checklist"
         rows={rows}
         rowKey={(c) => c.id}
         note="Changes apply to permits created afterwards."
@@ -301,7 +302,7 @@ export function ChecklistMasterTab({ scope, onScope }: { scope: SiteScope; onSco
             ['Type', view.kind === 'readiness' ? 'Readiness' : 'Work'],
             ['Status', view.active ? 'Active' : 'Inactive'],
             ['Used By', checklistUsedBy(view.id, masters).map((t) => t.name).join(', ') || '-'],
-            ['Items', `${view.items.length} (${view.items.filter((i) => i.critical).length} critical, ${view.items.filter((i) => i.helpdesk).length} raise a Helpdesk ticket on No)`],
+            ['Items', `${view.items.length} (${view.items.filter((i) => i.critical).length} critical, ${view.items.filter((i) => i.helpdesk).length} Helpdesk items)`],
           ]}
         >
           <ol className="mt-5 divide-y divide-line rounded-xl border border-line">

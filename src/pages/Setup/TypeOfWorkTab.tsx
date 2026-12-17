@@ -85,6 +85,7 @@ export function TypeOfWorkTab({ scope, onScope }: { scope: SiteScope; onScope: (
       </HelpNote>
       <SetupBar applied={scope} onApply={onScope} add={<AddButton label="Add Type of Work" onClick={() => setModal({})} />} />
       <SummaryCard
+        excel="type-of-work"
         rows={rows}
         rowKey={(t) => t.id}
         columns={[
