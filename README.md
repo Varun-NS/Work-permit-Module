@@ -22,8 +22,8 @@ Requires **Node 20.19+ or 22.12+** (Vite 8). Developed on Node 25. `package.json
 The code is kept in a GitHub repository (branch `main`).
 
 ```bash
-git clone https://github.com/<your-username>/socampus-work-permit.git
-cd socampus-work-permit
+git clone https://github.com/Varun-NS/Work-permit-Module.git
+cd Work-permit-Module
 npm install
 npm run dev        # http://localhost:5173
 ```
